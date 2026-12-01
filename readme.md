@@ -1,8 +1,55 @@
 # RouteGuard (`rgs`)
 
+
+
+
+
+
 Лёгкая открытая CLI/меню-утилита на чистом POSIX `sh` (BusyBox `ash`) для роутеров на **OpenWrt**, автоматизирующая совместную работу **Podkop / NetShift (`sing-box`)** и **Zapret (`nfqws`)**.
 
-## Зачем нужен RouteGuard
+## Превью
+
+&lt;!-- Перетащите скриншот главного меню `rgs` прямо сюда в редакторе GitHub или положите в https://www.google.com/search?q=assets/menu.png --&gt;
+
+
+&lt;details&gt;
+&lt;summary&gt;Показать пример вывода &lt;code&gt;rgs diag&lt;/code&gt; и &lt;code&gt;rgs audit&lt;/code&gt;&lt;/summary&gt;
+
+&lt;!-- Перетащите скриншот вывода `rgs diag` / `rgs audit` прямо сюда или положите в https://www.google.com/search?q=assets/diag.png --&gt;
+
+
+&lt;/details&gt;
+
+## Как это работает
+
+```mermaid
+flowchart LR
+    subgraph Proxy ["Podkop / NetShift"]
+        SB["sing-box config.json<br/>(VPN outbounds + DNS)"]
+        UCI["UCI user lists<br/>(domains / subnets)"]
+        NFT["nftables sets<br/>(PodkopTable / NetShift)"]
+    end
+
+    RGS["RouteGuard (rgs)<br/>audit / sync / cron"]
+
+    subgraph Zapret ["Zapret (nfqws)"]
+        IPEXC["zapret-ip-exclude.txt<br/>(блок # >>> rgs-auto)"]
+        HOSTEXC["zapret-hosts-user-exclude.txt<br/>(блок # >>> rgs-auto)"]
+        NOZ["create_ipset.sh →<br/>nft inet zapret nozapret"]
+    end
+
+    subgraph SelectiveQUIC ["Точечный QUIC (опционально)"]
+        DNSM["dnsmasq-full (nftset)<br/>только googlevideo.com"]
+        FW4["fw4 rgs_quic_block<br/>UDP 443 REJECT"]
+    end
+
+    SB --> RGS
+    UCI --> RGS
+    NFT --> RGS
+    RGS --> IPEXC --> NOZ
+    RGS --> HOSTEXC
+    DNSM --> FW4
+```
 
 При одновременном использовании `Podkop` / `NetShift` и `Zapret` часто возникают конфликты: `nfqws` задевает IP VPN-серверов, DoH/bootstrap DNS и туннельные подсети, `nozapret` в ядре не пересобирается при обычном рестарте `Zapret`, а Android-устройства ловят задержки из-за IPv6 `AAAA` и QUIC на `googlevideo.com`.
 
