@@ -13,7 +13,7 @@
 Подключитесь к роутеру по SSH и выполните:
 
 ```sh
-wget -qO /usr/bin/rgs https://raw.githubusercontent.com/U9iN/RouteGuard/main/rgs.sh && chmod +x /usr/bin/rgs && rgs
+wget -qO /usr/bin/rgs https://raw.githubusercontent.com/U9iN/Route_Guard/main/rgs.sh && chmod +x /usr/bin/rgs && rgs
 ```
 
 После установки утилита доступна из любого места командой `rgs`.
