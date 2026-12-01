@@ -7,19 +7,6 @@
 
 Лёгкая открытая CLI/меню-утилита на чистом POSIX `sh` (BusyBox `ash`) для роутеров на **OpenWrt**, автоматизирующая совместную работу **Podkop / NetShift (`sing-box`)** и **Zapret (`nfqws`)**.
 
-## Превью
-
-&lt;!-- Перетащите скриншот главного меню `rgs` прямо сюда в редакторе GitHub или положите в https://www.google.com/search?q=assets/menu.png --&gt;
-
-
-&lt;details&gt;
-&lt;summary&gt;Показать пример вывода &lt;code&gt;rgs diag&lt;/code&gt; и &lt;code&gt;rgs audit&lt;/code&gt;&lt;/summary&gt;
-
-&lt;!-- Перетащите скриншот вывода `rgs diag` / `rgs audit` прямо сюда или положите в https://www.google.com/search?q=assets/diag.png --&gt;
-
-
-&lt;/details&gt;
-
 ## Как это работает
 
 ```mermaid
