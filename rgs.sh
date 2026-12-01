@@ -1,6 +1,6 @@
 #!/bin/sh
 # ==============================================================================
-# RouteGuard (rgs) вЂ” OpenWrt Proxy <-> Zapret Guard & Diagnostics
+# RouteGuard (rgs) — OpenWrt Proxy <-> Zapret Guard & Diagnostics
 # Version: 0.5.7
 # Target: OpenWrt (BusyBox ash / POSIX sh), Podkop / NetShift + Zapret
 # ==============================================================================
@@ -50,7 +50,7 @@ hr() {
 
 pause() {
     if [ -t 0 ]; then
-        printf "\n${C_DIM}РќР°Р¶РјРёС‚Рµ Enter РґР»СЏ РїСЂРѕРґРѕР»Р¶РµРЅРёСЏ...${C_RST}"
+        printf "\n${C_DIM}Нажмите Enter для продолжения...${C_RST}"
         read -r _dummy
     fi
 }
@@ -107,20 +107,20 @@ ensure_dirs() {
 
 zapret_restart() {
     if [ -x /opt/zapret/ipset/create_ipset.sh ]; then
-        info "РћР±РЅРѕРІР»РµРЅРёРµ СЏРґРµСЂРЅРѕРіРѕ nft-СЃРµС‚Р° nozapret (create_ipset.sh)..."
+        info "Обновление ядерного nft-сета nozapret (create_ipset.sh)..."
         /opt/zapret/ipset/create_ipset.sh >/dev/null 2>&1
     fi
     if [ -x /etc/init.d/zapret ]; then
-        info "РџРµСЂРµР·Р°РїСѓСЃРє Zapret..."
+        info "Перезапуск Zapret..."
         /etc/init.d/zapret restart >/dev/null 2>&1
         sleep 1
         if is_running nfqws; then
-            ok "Zapret РїРµСЂРµР·Р°РїСѓС‰РµРЅ (nfqws Р°РєС‚РёРІРµРЅ)."
+            ok "Zapret перезапущен (nfqws активен)."
         else
-            fail "Zapret РЅРµ Р·Р°РїСѓСЃС‚РёР»СЃСЏ РїРѕСЃР»Рµ СЂРµСЃС‚Р°СЂС‚Р°! РџСЂРѕРІРµСЂСЊС‚Рµ /opt/zapret/config."
+            fail "Zapret не запустился после рестарта! Проверьте /opt/zapret/config."
         fi
     else
-        warn "РЎР»СѓР¶Р±Р° /etc/init.d/zapret РЅРµ РЅР°Р№РґРµРЅР° вЂ” РїРµСЂРµР·Р°РїСѓСЃРє РїСЂРѕРїСѓС‰РµРЅ."
+        warn "Служба /etc/init.d/zapret не найдена — перезапуск пропущен."
     fi
 }
 
@@ -130,7 +130,7 @@ backup_zapret_lists() {
     [ -f "$ZAPRET_IP_EXC" ] && cp "$ZAPRET_IP_EXC" "${RGS_BACKUP_DIR}/zapret-ip-exclude.${_ts}.bak"
     [ -f "$ZAPRET_HOST_EXC" ] && cp "$ZAPRET_HOST_EXC" "${RGS_BACKUP_DIR}/zapret-hosts-user-exclude.${_ts}.bak"
     [ -f "$ZAPRET_CFG" ] && cp "$ZAPRET_CFG" "${RGS_BACKUP_DIR}/zapret-config.${_ts}.bak"
-    ok "Р РµР·РµСЂРІРЅР°СЏ РєРѕРїРёСЏ СЃРѕС…СЂР°РЅРµРЅР° РІ ${RGS_BACKUP_DIR} (РјРµС‚РєР° ${_ts})."
+    ok "Резервная копия сохранена в ${RGS_BACKUP_DIR} (метка ${_ts})."
 }
 
 # Convert nft set output (CIDRs, single IPs, and A.B.C.D-E.F.G.H intervals) into clean CIDRs
@@ -207,34 +207,34 @@ extract_managed_block() {
 
 render_header() {
     [ -t 1 ] && clear
-    printf "${C_BOLD}${C_CYN}в”Њв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”ђ${C_RST}\n"
-    printf "${C_BOLD}${C_CYN}в”‚  RouteGuard v%-6s |  OpenWrt Proxy <-> Zapret Guard    в”‚${C_RST}\n" "$RGS_VERSION"
-    printf "${C_BOLD}${C_CYN}в””в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”${C_RST}\n"
+    printf "${C_BOLD}${C_CYN}┌──────────────────────────────────────────────────────────┐${C_RST}\n"
+    printf "${C_BOLD}${C_CYN}│  RouteGuard v%-6s |  OpenWrt Proxy <-> Zapret Guard    │${C_RST}\n" "$RGS_VERSION"
+    printf "${C_BOLD}${C_CYN}└──────────────────────────────────────────────────────────┘${C_RST}\n"
 
     if [ -f "$RGS_BYPASS_STATE" ]; then
-        printf "  ${C_RED}${C_BOLD}!!! Р Р•Р–РРњ DIRECT BYPASS РђРљРўРР’Р•Рќ (РѕР±С…РѕРґС‹ РѕСЃС‚Р°РЅРѕРІР»РµРЅС‹) !!!${C_RST}\n"
+        printf "  ${C_RED}${C_BOLD}!!! РЕЖИМ DIRECT BYPASS АКТИВЕН (обходы остановлены) !!!${C_RST}\n"
     fi
 
     # Proxy UI (Podkop / NetShift)
     if [ -f /etc/config/podkop ] || pkg_installed podkop; then
-        printf "  Podkop    : ${C_GRN}СѓСЃС‚Р°РЅРѕРІР»РµРЅ${C_RST}\n"
+        printf "  Podkop    : ${C_GRN}установлен${C_RST}\n"
     fi
     if [ -f /etc/config/netshift ] || pkg_installed netshift; then
-        printf "  NetShift  : ${C_GRN}СѓСЃС‚Р°РЅРѕРІР»РµРЅ${C_RST}\n"
+        printf "  NetShift  : ${C_GRN}установлен${C_RST}\n"
     fi
     if [ "$(detect_proxy_pkg)" = "none" ]; then
-        printf "  Proxy UI  : ${C_DIM}РЅРµ РЅР°Р№РґРµРЅ (СЂРµР¶РёРј Zapret-only)${C_RST}\n"
+        printf "  Proxy UI  : ${C_DIM}не найден (режим Zapret-only)${C_RST}\n"
     fi
 
     # sing-box
     if has_cmd sing-box; then
         if is_running sing-box; then
-            printf "  sing-box  : ${C_GRN}СЂР°Р±РѕС‚Р°РµС‚${C_RST} (PID %s)\n" "$(pidof sing-box)"
+            printf "  sing-box  : ${C_GRN}работает${C_RST} (PID %s)\n" "$(pidof sing-box)"
         else
-            printf "  sing-box  : ${C_YLW}СѓСЃС‚Р°РЅРѕРІР»РµРЅ, РЅРѕ РѕСЃС‚Р°РЅРѕРІР»РµРЅ${C_RST}\n"
+            printf "  sing-box  : ${C_YLW}установлен, но остановлен${C_RST}\n"
         fi
     else
-        printf "  sing-box  : ${C_DIM}РЅРµ СѓСЃС‚Р°РЅРѕРІР»РµРЅ${C_RST}\n"
+        printf "  sing-box  : ${C_DIM}не установлен${C_RST}\n"
     fi
 
     # Zapret / nfqws
@@ -248,13 +248,13 @@ render_header() {
             else
                 _noz_info=""
             fi
-            printf "  Zapret    : ${C_GRN}СЂР°Р±РѕС‚Р°РµС‚${C_RST} (nfqws | POSTNAT=%s | FLOWOFFLOAD=%s%s)\n" \
+            printf "  Zapret    : ${C_GRN}работает${C_RST} (nfqws | POSTNAT=%s | FLOWOFFLOAD=%s%s)\n" \
                 "${_pn:-?}" "${_fo:-?}" "$_noz_info"
         else
-            printf "  Zapret    : ${C_RED}СѓСЃС‚Р°РЅРѕРІР»РµРЅ, РЅРѕ nfqws РѕСЃС‚Р°РЅРѕРІР»РµРЅ${C_RST}\n"
+            printf "  Zapret    : ${C_RED}установлен, но nfqws остановлен${C_RST}\n"
         fi
     else
-        printf "  Zapret    : ${C_DIM}РЅРµ СѓСЃС‚Р°РЅРѕРІР»РµРЅ${C_RST}\n"
+        printf "  Zapret    : ${C_DIM}не установлен${C_RST}\n"
     fi
 
     # dnsmasq + selective QUIC block status
@@ -268,17 +268,17 @@ render_header() {
         _quic_st=""
     fi
     if is_running dnsmasq; then
-        printf "  dnsmasq   : ${C_GRN}СЂР°Р±РѕС‚Р°РµС‚${C_RST}%b\n" "$_quic_st"
+        printf "  dnsmasq   : ${C_GRN}работает${C_RST}%b\n" "$_quic_st"
     else
-        printf "  dnsmasq   : ${C_RED}РѕСЃС‚Р°РЅРѕРІР»РµРЅ${C_RST}%b\n" "$_quic_st"
+        printf "  dnsmasq   : ${C_RED}остановлен${C_RST}%b\n" "$_quic_st"
     fi
 
     # Cron sync
     if crontab -l 2>/dev/null | grep -q 'rgs sync'; then
         _cmin="$(crontab -l 2>/dev/null | grep 'rgs sync' | head -n1 | awk '{print $1}')"
-        printf "  Cron sync : ${C_GRN}Р°РєС‚РёРІРµРЅ${C_RST} (РєР°Р¶РґС‹Р№ С‡Р°СЃ РІ :%s)\n" "$_cmin"
+        printf "  Cron sync : ${C_GRN}активен${C_RST} (каждый час в :%s)\n" "$_cmin"
     else
-        printf "  Cron sync : ${C_DIM}РЅРµ РЅР°СЃС‚СЂРѕРµРЅ${C_RST}\n"
+        printf "  Cron sync : ${C_DIM}не настроен${C_RST}\n"
     fi
     hr
 }
@@ -369,7 +369,7 @@ extract_config_targets() {
             jq -r '.route.rules[]?.ip_cidr[]? // empty' "$SINGBOX_CFG" 2>/dev/null >> "${RGS_TMP}/want_ips.raw"
             jq -r '.route.rules[]? | (.domain[]?, .domain_suffix[]?) // empty' "$SINGBOX_CFG" 2>/dev/null >> "${RGS_TMP}/want_hosts.raw"
         else
-            warn "РќРµ РЅР°Р№РґРµРЅ РЅРё jsonfilter, РЅРё jq вЂ” РїР°СЂСЃРёРЅРі sing-box РїСЂРѕРїСѓС‰РµРЅ."
+            warn "Не найден ни jsonfilter, ни jq — парсинг sing-box пропущен."
         fi
     fi
 
@@ -526,7 +526,7 @@ apply_shielding() {
     _stale_host_cnt="$(wc -l < "${RGS_TMP}/stale_hosts.lst" | tr -d ' ')"
 
     if [ "$_miss_ip_cnt" -eq 0 ] && [ "$_stale_ip_cnt" -eq 0 ] && [ "$_miss_host_cnt" -eq 0 ] && [ "$_stale_host_cnt" -eq 0 ]; then
-        [ "$_silent" -eq 0 ] && ok "РЎРёРЅС…СЂРѕРЅРёР·Р°С†РёСЏ РЅРµ С‚СЂРµР±СѓРµС‚СЃСЏ вЂ” СѓРїСЂР°РІР»СЏРµРјС‹Р№ Р±Р»РѕРє rgs-auto Р°РєС‚СѓР°Р»РµРЅ."
+        [ "$_silent" -eq 0 ] && ok "Синхронизация не требуется — управляемый блок rgs-auto актуален."
         return 0
     fi
 
@@ -534,12 +534,12 @@ apply_shielding() {
 
     if write_managed_file "$ZAPRET_IP_EXC" "${RGS_TMP}/manual_ips.txt" "${RGS_TMP}/desired_auto_ips.lst"; then
         _changed=1
-        [ "$_silent" -eq 0 ] && ok "zapret-ip-exclude.txt РѕР±РЅРѕРІР»С‘РЅ (+${_miss_ip_cnt} / -${_stale_ip_cnt})."
+        [ "$_silent" -eq 0 ] && ok "zapret-ip-exclude.txt обновлён (+${_miss_ip_cnt} / -${_stale_ip_cnt})."
     fi
 
     if write_managed_file "$ZAPRET_HOST_EXC" "${RGS_TMP}/manual_hosts.txt" "${RGS_TMP}/desired_auto_hosts.lst"; then
         _changed=1
-        [ "$_silent" -eq 0 ] && ok "zapret-hosts-user-exclude.txt РѕР±РЅРѕРІР»С‘РЅ (+${_miss_host_cnt} / -${_stale_host_cnt})."
+        [ "$_silent" -eq 0 ] && ok "zapret-hosts-user-exclude.txt обновлён (+${_miss_host_cnt} / -${_stale_host_cnt})."
     fi
 
     if [ "$_changed" -eq 1 ]; then
@@ -549,14 +549,14 @@ apply_shielding() {
 
 run_audit() {
     _mode="${1:-interactive}" # interactive | readonly | auto-shield
-    printf "\n${C_BOLD}=== РђСѓРґРёС‚ РєРѕРЅС„РёРіРѕРІ Рё СЌРєСЂР°РЅРёСЂРѕРІР°РЅРёСЏ Zapret ===${C_RST}\n"
+    printf "\n${C_BOLD}=== Аудит конфигов и экранирования Zapret ===${C_RST}\n"
 
     if [ ! -f "$SINGBOX_CFG" ] && [ "$(detect_proxy_pkg)" = "none" ]; then
-        warn "РќРё Podkop, РЅРё NetShift, РЅРё /etc/sing-box/config.json РЅРµ РЅР°Р№РґРµРЅС‹."
+        warn "Ни Podkop, ни NetShift, ни /etc/sing-box/config.json не найдены."
         return 1
     fi
 
-    info "Р§С‚РµРЅРёРµ РїСЂР°РІРёР» РёР· sing-box, UCI (DNS/bootstrap: $(get_bootstrap_dns)) Рё nftables..."
+    info "Чтение правил из sing-box, UCI (DNS/bootstrap: $(get_bootstrap_dns)) и nftables..."
     extract_config_targets
     compute_zapret_diff
 
@@ -568,54 +568,54 @@ run_audit() {
     _miss_host_cnt="$(wc -l < "${RGS_TMP}/missing_hosts.lst" | tr -d ' ')"
     _stale_host_cnt="$(wc -l < "${RGS_TMP}/stale_hosts.lst" | tr -d ' ')"
 
-    printf "  РќР°Р№РґРµРЅРѕ IP / РїРѕРґСЃРµС‚РµР№ (РІСЃРµРіРѕ / РёР· nft subnets) : %s (%s РёР· nft)\n" "$_want_ip_cnt" "$_nft_sub_cnt"
-    printf "  РќР°Р№РґРµРЅРѕ С‚СѓРЅРЅРµР»СЊРЅС‹С… Рё DNS-РґРѕРјРµРЅРѕРІ РІ РєРѕРЅС„РёРіРµ     : %s\n" "$_want_host_cnt"
+    printf "  Найдено IP / подсетей (всего / из nft subnets) : %s (%s из nft)\n" "$_want_ip_cnt" "$_nft_sub_cnt"
+    printf "  Найдено туннельных и DNS-доменов в конфиге     : %s\n" "$_want_host_cnt"
     hr
 
     if [ "$_miss_ip_cnt" -eq 0 ] && [ "$_stale_ip_cnt" -eq 0 ]; then
-        ok "zapret-ip-exclude.txt: РІСЃРµ IP/РїРѕРґСЃРµС‚Рё Р°РєС‚СѓР°Р»СЊРЅС‹."
+        ok "zapret-ip-exclude.txt: все IP/подсети актуальны."
     else
         [ "$_miss_ip_cnt" -gt 0 ] && {
-            warn "РќРµ СЌРєСЂР°РЅРёСЂРѕРІР°РЅРѕ IP/РїРѕРґСЃРµС‚РµР№: ${_miss_ip_cnt}"
+            warn "Не экранировано IP/подсетей: ${_miss_ip_cnt}"
             head -n 15 "${RGS_TMP}/missing_ips.lst" | sed 's/^/    + /'
-            [ "$_miss_ip_cnt" -gt 15 ] && printf "    ... Рё РµС‰С‘ %s\n" "$((_miss_ip_cnt - 15))"
+            [ "$_miss_ip_cnt" -gt 15 ] && printf "    ... и ещё %s\n" "$((_miss_ip_cnt - 15))"
         }
         [ "$_stale_ip_cnt" -gt 0 ] && {
-            info "РЈСЃС‚Р°СЂРµР»Рѕ РІ Р±Р»РѕРєРµ rgs-auto (Р±СѓРґРµС‚ СѓРґР°Р»РµРЅРѕ): ${_stale_ip_cnt}"
+            info "Устарело в блоке rgs-auto (будет удалено): ${_stale_ip_cnt}"
             head -n 10 "${RGS_TMP}/stale_ips.lst" | sed 's/^/    - /'
         }
     fi
 
     if [ "$_miss_host_cnt" -eq 0 ] && [ "$_stale_host_cnt" -eq 0 ]; then
-        ok "zapret-hosts-user-exclude.txt: РІСЃРµ С‚СѓРЅРЅРµР»СЊРЅС‹Рµ Рё DNS-РґРѕРјРµРЅС‹ Р°РєС‚СѓР°Р»СЊРЅС‹."
+        ok "zapret-hosts-user-exclude.txt: все туннельные и DNS-домены актуальны."
     else
         [ "$_miss_host_cnt" -gt 0 ] && {
-            warn "РќРµ СЌРєСЂР°РЅРёСЂРѕРІР°РЅРѕ РґРѕРјРµРЅРѕРІ: ${_miss_host_cnt}"
+            warn "Не экранировано доменов: ${_miss_host_cnt}"
             head -n 15 "${RGS_TMP}/missing_hosts.lst" | sed 's/^/    + /'
-            [ "$_miss_host_cnt" -gt 15 ] && printf "    ... Рё РµС‰С‘ %s\n" "$((_miss_host_cnt - 15))"
+            [ "$_miss_host_cnt" -gt 15 ] && printf "    ... и ещё %s\n" "$((_miss_host_cnt - 15))"
         }
         [ "$_stale_host_cnt" -gt 0 ] && {
-            info "РЈСЃС‚Р°СЂРµР»Рѕ РґРѕРјРµРЅРѕРІ РІ Р±Р»РѕРєРµ rgs-auto (Р±СѓРґРµС‚ СѓРґР°Р»РµРЅРѕ): ${_stale_host_cnt}"
+            info "Устарело доменов в блоке rgs-auto (будет удалено): ${_stale_host_cnt}"
             head -n 10 "${RGS_TMP}/stale_hosts.lst" | sed 's/^/    - /'
         }
     fi
 
     if has_cmd nft && nft list set inet zapret nozapret >/dev/null 2>&1; then
         _noz_cnt="$(nft list set inet zapret nozapret 2>/dev/null | nft_elements_to_cidrs | wc -l | tr -d ' ')"
-        ok "Р’ СЏРґСЂРµ Р°РєС‚РёРІРµРЅ nft-СЃРµС‚ inet zapret nozapret (${_noz_cnt} IP/РїРѕРґСЃРµС‚РµР№)."
+        ok "В ядре активен nft-сет inet zapret nozapret (${_noz_cnt} IP/подсетей)."
     elif is_running nfqws; then
-        warn "nft-СЃРµС‚ inet zapret nozapret РЅРµ РЅР°Р№РґРµРЅ вЂ” РїСЂРѕРІРµСЂСЊС‚Рµ, РїРѕРґРєР»СЋС‡С‘РЅ Р»Рё ip-exclude РІ Zapret."
+        warn "nft-сет inet zapret nozapret не найден — проверьте, подключён ли ip-exclude в Zapret."
     fi
 
     if [ "$_miss_ip_cnt" -gt 0 ] || [ "$_stale_ip_cnt" -gt 0 ] || [ "$_miss_host_cnt" -gt 0 ] || [ "$_stale_host_cnt" -gt 0 ]; then
         if [ "$_mode" = "auto-shield" ]; then
             apply_shielding 0
         elif [ "$_mode" = "interactive" ] && [ -t 0 ]; then
-            printf "\nРЎРёРЅС…СЂРѕРЅРёР·РёСЂРѕРІР°С‚СЊ СѓРїСЂР°РІР»СЏРµРјС‹Р№ Р±Р»РѕРє rgs-auto РІ Zapret СЃРµР№С‡Р°СЃ? [y/N]: "
+            printf "\nСинхронизировать управляемый блок rgs-auto в Zapret сейчас? [y/N]: "
             read -r _ans
             case "$_ans" in
-                y|Y|Рґ|Р”) apply_shielding 0 ;;
-                *) info "РР·РјРµРЅРµРЅРёСЏ РЅРµ РІРЅРµСЃРµРЅС‹." ;;
+                y|Y|д|Д) apply_shielding 0 ;;
+                *) info "Изменения не внесены." ;;
             esac
         fi
     fi
@@ -626,22 +626,22 @@ run_audit() {
 # ------------------------------------------------------------------------------
 
 diag_dns() {
-    printf "\n${C_BOLD}[DNS] Р Р°Р·РґРµР»РµРЅРёРµ FakeIP (198.18-19) vs Direct/Zapret + AAAA${C_RST}\n"
+    printf "\n${C_BOLD}[DNS] Разделение FakeIP (198.18-19) vs Direct/Zapret + AAAA${C_RST}\n"
     extract_config_targets
 
     _tun_sample="$(head -n 1 "${RGS_TMP}/want_hosts.lst")"
     [ -z "$_tun_sample" ] && _tun_sample="claude.ai"
     _tun_res="$(get_local_ipv4 "$_tun_sample")"
     if echo "$_tun_res" | grep -Eq '^198\.1[89]\.'; then
-        ok "РўСѓРЅРЅРµР»СЊ  (${_tun_sample}) -> ${_tun_res} (FakeIP)"
+        ok "Туннель  (${_tun_sample}) -> ${_tun_res} (FakeIP)"
     else
-        warn "РўСѓРЅРЅРµР»СЊ  (${_tun_sample}) -> ${_tun_res:-NONE} (РѕР¶РёРґР°Р»СЃСЏ FakeIP 198.18.x.x)"
+        warn "Туннель  (${_tun_sample}) -> ${_tun_res:-NONE} (ожидался FakeIP 198.18.x.x)"
     fi
 
     for _d in youtube.com discord.com ya.ru; do
         _res="$(get_local_ipv4 "$_d")"
         if echo "$_res" | grep -Eq '^198\.1[89]\.'; then
-            fail "РЈС‚РµС‡РєР°!  (${_d}) -> ${_res} (СѓС€С‘Р» РІ FakeIP РІРјРµСЃС‚Рѕ Direct/Zapret!)"
+            fail "Утечка!  (${_d}) -> ${_res} (ушёл в FakeIP вместо Direct/Zapret!)"
         elif [ -n "$_res" ]; then
             ok "Direct/Z (${_d}) -> ${_res}"
         else
@@ -655,19 +655,19 @@ diag_dns() {
     _fa="$(uci -q get dhcp.@dnsmasq[0].filter_aaaa)"
     if [ "$_fa" = "1" ]; then
         if [ -z "$_aaaa_res" ]; then
-            ok "Р¤РёР»СЊС‚СЂР°С†РёСЏ AAAA (filter_aaaa=1): IPv6-РѕС‚РІРµС‚С‹ РЅРµ РїСЂРѕСЃР°С‡РёРІР°СЋС‚СЃСЏ."
+            ok "Фильтрация AAAA (filter_aaaa=1): IPv6-ответы не просачиваются."
         else
-            warn "filter_aaaa=1, РЅРѕ AAAA РІРµСЂРЅСѓР» ${_aaaa_res}!"
+            warn "filter_aaaa=1, но AAAA вернул ${_aaaa_res}!"
         fi
     else
-        info "filter_aaaa РЅРµ РІРєР»СЋС‡С‘РЅ (Р·РЅР°С‡РµРЅРёРµ: ${_fa:-0}; AAAA РґР»СЏ ya.ru: ${_aaaa_res:-РїСѓСЃС‚Рѕ})."
+        info "filter_aaaa не включён (значение: ${_fa:-0}; AAAA для ya.ru: ${_aaaa_res:-пусто})."
     fi
 }
 
 diag_https() {
-    printf "\n${C_BOLD}[HTTPS] Р–РёРІС‹Рµ РїСЂРѕР±С‹ РїРѕ РєРѕРЅС‚СѓСЂР°Рј (С‚Р°Р№РјР°СѓС‚ 5СЃ)${C_RST}\n"
+    printf "\n${C_BOLD}[HTTPS] Живые пробы по контурам (таймаут 5с)${C_RST}\n"
     if ! has_cmd curl; then
-        warn "РЈС‚РёР»РёС‚Р° curl РЅРµ СѓСЃС‚Р°РЅРѕРІР»РµРЅР°."
+        warn "Утилита curl не установлена."
         return
     fi
 
@@ -687,20 +687,20 @@ diag_https() {
         if [ -n "$_code" ] && [ "$_code" != "000" ]; then
             ok "$(printf '%-6s %-26s -> HTTP %s (%ss)' "$_label" "$_url" "$_code" "$_time")"
         else
-            fail "$(printf '%-6s %-26s -> С‚Р°Р№РјР°СѓС‚ / reset' "$_label" "$_url")"
+            fail "$(printf '%-6s %-26s -> таймаут / reset' "$_label" "$_url")"
         fi
     done
 }
 
 diag_latency() {
-    printf "\n${C_BOLD}[PING & WAN IP] РџСЂСЏРјРѕР№ IP Рё Р·Р°РґРµСЂР¶РєРё РґРѕ VPN-Р°СѓС‚Р±Р°СѓРЅРґРѕРІ${C_RST}\n"
+    printf "\n${C_BOLD}[PING & WAN IP] Прямой IP и задержки до VPN-аутбаундов${C_RST}\n"
     if has_cmd curl; then
         _wan_ip="$(curl -4 -sS -m 4 https://api.ipify.org 2>/dev/null)"
-        info "РџСЂСЏРјРѕР№ РІРЅРµС€РЅРёР№ IP (WAN): ${_wan_ip:-РЅРµ СѓРґР°Р»РѕСЃСЊ РїРѕР»СѓС‡РёС‚СЊ}"
+        info "Прямой внешний IP (WAN): ${_wan_ip:-не удалось получить}"
     fi
 
     if [ ! -f "$SINGBOX_CFG" ]; then
-        warn "Р¤Р°Р№Р» ${SINGBOX_CFG} РЅРµ РЅР°Р№РґРµРЅ."
+        warn "Файл ${SINGBOX_CFG} не найден."
         return
     fi
 
@@ -712,7 +712,7 @@ diag_latency() {
     fi
 
     if [ -z "$_srvs" ]; then
-        warn "Р’РЅРµС€РЅРёРµ СЃРµСЂРІРµСЂС‹ outbounds РІ ${SINGBOX_CFG} РЅРµ РЅР°Р№РґРµРЅС‹."
+        warn "Внешние серверы outbounds в ${SINGBOX_CFG} не найдены."
         return
     fi
 
@@ -726,9 +726,9 @@ diag_latency() {
         if [ "$_loss" = "0% packet loss" ]; then
             ok "$(printf '%-28s -> avg %-10s (%s)' "$_s" "${_avg:-?}" "$_loss")"
         elif [ -n "$_avg" ]; then
-            warn "$(printf '%-28s -> avg %-10s (%s)' "$_s" "$_avg" "${_loss:-РїРѕС‚РµСЂРё}")"
+            warn "$(printf '%-28s -> avg %-10s (%s)' "$_s" "$_avg" "${_loss:-потери}")"
         else
-            fail "$(printf '%-28s -> РЅРµРґРѕСЃС‚СѓРїРµРЅ / 100%% loss' "$_s")"
+            fail "$(printf '%-28s -> недоступен / 100%% loss' "$_s")"
         fi
     done
 }
@@ -736,31 +736,31 @@ diag_latency() {
 diag_check_domain() {
     _dom="$1"
     if [ -z "$_dom" ] && [ -t 0 ]; then
-        printf "Р’РІРµРґРёС‚Рµ РґРѕРјРµРЅ РґР»СЏ РїСЂРѕРІРµСЂРєРё (РЅР°РїСЂРёРјРµСЂ, claude.ai): "
+        printf "Введите домен для проверки (например, claude.ai): "
         read -r _dom
     fi
     [ -z "$_dom" ] && return
     _dom="$(echo "$_dom" | tr 'A-Z' 'a-z' | sed 's|^https\?://||; s|/.*||')"
 
     ensure_dirs
-    printf "\n${C_BOLD}[CHECK] Р”РёР°РіРЅРѕСЃС‚РёРєР° РґРѕРјРµРЅР°: %s${C_RST}\n" "$_dom"
+    printf "\n${C_BOLD}[CHECK] Диагностика домена: %s${C_RST}\n" "$_dom"
 
     _ip="$(get_local_ipv4 "$_dom")"
     if echo "$_ip" | grep -Eq '^198\.1[89]\.'; then
-        ok "DNS (127.0.0.1) : ${_ip} (FakeIP / РўСѓРЅРЅРµР»СЊ)"
+        ok "DNS (127.0.0.1) : ${_ip} (FakeIP / Туннель)"
     elif [ -n "$_ip" ]; then
         ok "DNS (127.0.0.1) : ${_ip} (Direct / Zapret)"
     else
-        fail "DNS (127.0.0.1) : РЅРµС‚ РѕС‚РІРµС‚Р°"
+        fail "DNS (127.0.0.1) : нет ответа"
     fi
 
-    _in_exc="РќР•Рў"; _in_usr="РќР•Рў"
-    [ -f "$ZAPRET_HOST_EXC" ] && grep -Fqx "$_dom" "$ZAPRET_HOST_EXC" 2>/dev/null && _in_exc="Р”Рђ"
-    [ -f "$ZAPRET_HOST_USR" ] && grep -Fqx "$_dom" "$ZAPRET_HOST_USR" 2>/dev/null && _in_usr="Р”Рђ"
-    info "Zapret СЃРїРёСЃРєРё   : exclude [${_in_exc}] | hostlist [${_in_usr}]"
+    _in_exc="НЕТ"; _in_usr="НЕТ"
+    [ -f "$ZAPRET_HOST_EXC" ] && grep -Fqx "$_dom" "$ZAPRET_HOST_EXC" 2>/dev/null && _in_exc="ДА"
+    [ -f "$ZAPRET_HOST_USR" ] && grep -Fqx "$_dom" "$ZAPRET_HOST_USR" 2>/dev/null && _in_usr="ДА"
+    info "Zapret списки   : exclude [${_in_exc}] | hostlist [${_in_usr}]"
 
     if [ -x /usr/bin/netshift ]; then
-        info "РњР°СЂС€СЂСѓС‚ NetShift:"
+        info "Маршрут NetShift:"
         /usr/bin/netshift check_route "$_dom" 2>/dev/null | sed 's/^/  /'
     fi
 
@@ -779,54 +779,54 @@ diag_check_domain() {
             _cf="$(grep -iE '^cf-mitigated:' "$_hdr" 2>/dev/null | tail -n1 | sed 's/^[^:]*:[[:space:]]*//' | tr -d '\r')"
 
             _extra=""
-            [ -n "$_srv" ] && _extra="${_extra} | СЃРµСЂРІРµСЂ: ${_srv}"
-            [ -n "$_cf" ] && _extra="${_extra} | Р°РЅС‚РёР±РѕС‚: ${_cf}"
-            ok "HTTPS (${_proto:-HTTP}) : РєРѕРґ ${_code} | TLS ${_tls}s | РІСЃРµРіРѕ ${_tot}s${_extra}"
-            [ -n "$_loc" ] && info "Р РµРґРёСЂРµРєС‚        : ${_loc}"
+            [ -n "$_srv" ] && _extra="${_extra} | сервер: ${_srv}"
+            [ -n "$_cf" ] && _extra="${_extra} | антибот: ${_cf}"
+            ok "HTTPS (${_proto:-HTTP}) : код ${_code} | TLS ${_tls}s | всего ${_tot}s${_extra}"
+            [ -n "$_loc" ] && info "Редирект        : ${_loc}"
         else
             _emsg="$(head -n1 "$_err" 2>/dev/null | sed 's/^curl: ([0-9]*) //')"
-            fail "HTTPS           : РЅРµС‚ РѕС‚РІРµС‚Р° (${_emsg:-С‚Р°Р№РјР°СѓС‚ / reset})"
+            fail "HTTPS           : нет ответа (${_emsg:-таймаут / reset})"
         fi
         rm -f "$_hdr" "$_err"
     fi
 }
 
 diag_dns_capture() {
-    printf "\n${C_BOLD}[DNS-CAPTURE] 15-СЃРµРєСѓРЅРґРЅС‹Р№ Р·Р°С…РІР°С‚ DNS-Р·Р°РїСЂРѕСЃРѕРІ СѓСЃС‚СЂРѕР№СЃС‚РІР°${C_RST}\n"
+    printf "\n${C_BOLD}[DNS-CAPTURE] 15-секундный захват DNS-запросов устройства${C_RST}\n"
     if [ -r /tmp/dhcp.leases ]; then
-        info "РђРєС‚РёРІРЅС‹Рµ СѓСЃС‚СЂРѕР№СЃС‚РІР° РІ LAN (/tmp/dhcp.leases):"
+        info "Активные устройства в LAN (/tmp/dhcp.leases):"
         awk '{printf "  %-16s %-18s %s\n", $3, $2, $4}' /tmp/dhcp.leases
     fi
-    printf "\nР’РІРµРґРёС‚Рµ IP СѓСЃС‚СЂРѕР№СЃС‚РІР° (РёР»Рё Enter РґР»СЏ РѕС‚РјРµРЅС‹): "
+    printf "\nВведите IP устройства (или Enter для отмены): "
     read -r _dev_ip
     [ -z "$_dev_ip" ] && return
 
     trap 'uci set dhcp.@dnsmasq[0].logqueries=0; uci commit dhcp >/dev/null 2>&1; /etc/init.d/dnsmasq reload >/dev/null 2>&1; trap - INT TERM' INT TERM
     uci set dhcp.@dnsmasq[0].logqueries='1'
     /etc/init.d/dnsmasq reload >/dev/null 2>&1
-    info "Р—Р°РїРёСЃСЊ 15 СЃРµРєСѓРЅРґ... РћС‚РєСЂРѕР№С‚Рµ РїСЂРёР»РѕР¶РµРЅРёРµ РёР»Рё РѕР±РЅРѕРІРёС‚Рµ СЃС‚СЂР°РЅРёС†Сѓ РЅР° ${_dev_ip}."
+    info "Запись 15 секунд... Откройте приложение или обновите страницу на ${_dev_ip}."
     sleep 15
     uci set dhcp.@dnsmasq[0].logqueries='0'
     /etc/init.d/dnsmasq reload >/dev/null 2>&1
     trap - INT TERM
 
-    printf "\n${C_BOLD}РџРѕСЃР»РµРґРЅРёРµ DNS-Р·Р°РїСЂРѕСЃС‹ РѕС‚ %s:${C_RST}\n" "$_dev_ip"
+    printf "\n${C_BOLD}Последние DNS-запросы от %s:${C_RST}\n" "$_dev_ip"
     logread | grep "$_dev_ip" | grep -iE 'query\[A|reply' | tail -n 40
 }
 
 diag_conntrack() {
-    printf "\n${C_BOLD}[CONNTRACK] РЎСЂРµР· Р·Р°РІРёСЃС€РёС… СЃРѕРµРґРёРЅРµРЅРёР№ (SYN_SENT РЅР° 80/443)${C_RST}\n"
+    printf "\n${C_BOLD}[CONNTRACK] Срез зависших соединений (SYN_SENT на 80/443)${C_RST}\n"
     if [ ! -r /proc/net/nf_conntrack ]; then
-        warn "Р¤Р°Р№Р» /proc/net/nf_conntrack РЅРµРґРѕСЃС‚СѓРїРµРЅ."
+        warn "Файл /proc/net/nf_conntrack недоступен."
         return
     fi
 
     _stuck="$(grep 'SYN_SENT' /proc/net/nf_conntrack 2>/dev/null | grep -E 'dport=(80|443) ')"
     if [ -z "$_stuck" ]; then
-        ok "Р—Р°РІРёСЃС€РёС… SYN_SENT СЃРѕРµРґРёРЅРµРЅРёР№ РЅР° РїРѕСЂС‚Р°С… 80/443 РЅРµ РѕР±РЅР°СЂСѓР¶РµРЅРѕ."
+        ok "Зависших SYN_SENT соединений на портах 80/443 не обнаружено."
     else
         _cnt="$(echo "$_stuck" | wc -l | tr -d ' ')"
-        warn "РќР°Р№РґРµРЅРѕ Р·Р°РІРёСЃС€РёС… SYN_SENT: ${_cnt} (С‚РѕРї-5 С†РµР»РµРІС‹С… IP):"
+        warn "Найдено зависших SYN_SENT: ${_cnt} (топ-5 целевых IP):"
         echo "$_stuck" | awk '{
             for (i = 1; i <= NF; i++) {
                 if ($i ~ /^dst=/) { sub(/^dst=/, "", $i); print $i; break }
@@ -836,9 +836,9 @@ diag_conntrack() {
 }
 
 diag_nfqws() {
-    printf "\n${C_BOLD}[NFQWS] РРЅСЃРїРµРєС†РёСЏ РїР°СЂР°РјРµС‚СЂРѕРІ Zapret${C_RST}\n"
+    printf "\n${C_BOLD}[NFQWS] Инспекция параметров Zapret${C_RST}\n"
     if ! is_running nfqws; then
-        fail "РџСЂРѕС†РµСЃСЃ nfqws РЅРµ Р·Р°РїСѓС‰РµРЅ."
+        fail "Процесс nfqws не запущен."
         return
     fi
     for _pid in $(pidof nfqws); do
@@ -882,27 +882,27 @@ diag_nfqws() {
         }'
 
         if echo "$_cmd" | grep -q -- '--dpi-desync-fooling=ts'; then
-            warn "РћР±РЅР°СЂСѓР¶РµРЅ --dpi-desync-fooling=ts (РЅР° Windows Р±РµР· TCP Timestamps РІРѕР·РјРѕР¶РµРЅ ERR_SSL_PROTOCOL_ERROR)."
+            warn "Обнаружен --dpi-desync-fooling=ts (на Windows без TCP Timestamps возможен ERR_SSL_PROTOCOL_ERROR)."
         fi
     done
 
     hr
     _ip_cnt=0
     [ -f "$ZAPRET_IP_EXC" ] && _ip_cnt="$(grep -cvE '^[[:space:]]*(#|$)' "$ZAPRET_IP_EXC")"
-    info "zapret-ip-exclude.txt         : ${_ip_cnt} Р°РєС‚РёРІРЅС‹С… СЃС‚СЂРѕРє"
-    [ -f "$ZAPRET_HOST_EXC" ] && info "zapret-hosts-user-exclude.txt : $(grep -cvE '^[[:space:]]*(#|$)' "$ZAPRET_HOST_EXC") Р°РєС‚РёРІРЅС‹С… СЃС‚СЂРѕРє"
-    [ -f "$ZAPRET_HOST_USR" ] && info "zapret-hosts-user.txt         : $(grep -cvE '^[[:space:]]*(#|$)' "$ZAPRET_HOST_USR") Р°РєС‚РёРІРЅС‹С… СЃС‚СЂРѕРє"
+    info "zapret-ip-exclude.txt         : ${_ip_cnt} активных строк"
+    [ -f "$ZAPRET_HOST_EXC" ] && info "zapret-hosts-user-exclude.txt : $(grep -cvE '^[[:space:]]*(#|$)' "$ZAPRET_HOST_EXC") активных строк"
+    [ -f "$ZAPRET_HOST_USR" ] && info "zapret-hosts-user.txt         : $(grep -cvE '^[[:space:]]*(#|$)' "$ZAPRET_HOST_USR") активных строк"
     if has_cmd nft && nft list set inet zapret nozapret >/dev/null 2>&1; then
         _noz_cnt="$(nft list set inet zapret nozapret 2>/dev/null | nft_elements_to_cidrs | wc -l | tr -d ' ')"
-        info "nft inet zapret nozapret      : ${_noz_cnt} СЌР»РµРјРµРЅС‚РѕРІ РІ СЏРґСЂРµ"
+        info "nft inet zapret nozapret      : ${_noz_cnt} элементов в ядре"
         if [ "$_ip_cnt" -gt 0 ] && [ "$_noz_cnt" -lt $((_ip_cnt / 2)) ]; then
-            warn "Р’ С„Р°Р№Р»Рµ ${_ip_cnt} IP/CIDR, Р° РІ СЏРґСЂРµ nozapret С‚РѕР»СЊРєРѕ ${_noz_cnt} вЂ” РІРѕР·РјРѕР¶РЅРѕ, ipset РЅРµ РїРµСЂРµСЃРѕР±СЂР°Р»СЃСЏ РїСЂРё СЂРµСЃС‚Р°СЂС‚Рµ!"
+            warn "В файле ${_ip_cnt} IP/CIDR, а в ядре nozapret только ${_noz_cnt} — возможно, ipset не пересобрался при рестарте!"
         fi
     fi
 }
 
 diag_logs() {
-    printf "\n${C_BOLD}[LOGS] РџРѕСЃР»РµРґРЅРёРµ РѕС€РёР±РєРё sing-box / Podkop / NetShift Рё Zapret${C_RST}\n"
+    printf "\n${C_BOLD}[LOGS] Последние ошибки sing-box / Podkop / NetShift и Zapret${C_RST}\n"
     info "sing-box / podkop / netshift (error|warn|timeout|eof):"
     logread | grep -iE 'sing-box|podkop|netshift' | grep -iE 'error|warn|timeout|eof' | tail -n 20 | sed 's/^/  /'
     info "zapret / nfqws:"
@@ -910,14 +910,14 @@ diag_logs() {
 }
 
 diag_clash() {
-    printf "\n${C_BOLD}[CLASH API] РђРєС‚РёРІРЅС‹Рµ РЅРѕРґС‹ Рё Р·Р°РґРµСЂР¶РєРё (%s)${C_RST}\n" "$CLASH_API"
+    printf "\n${C_BOLD}[CLASH API] Активные ноды и задержки (%s)${C_RST}\n" "$CLASH_API"
     if ! has_cmd curl; then
-        warn "curl РЅРµ СѓСЃС‚Р°РЅРѕРІР»РµРЅ."
+        warn "curl не установлен."
         return
     fi
     _resp="$(curl -sS -m 3 "${CLASH_API}/proxies" 2>/dev/null)"
     if [ -z "$_resp" ]; then
-        info "Clash API РЅР° ${CLASH_API} РЅРµ РѕС‚РІРµС‡Р°РµС‚ (РЅРѕСЂРјР°Р»СЊРЅРѕ РґР»СЏ Р±Р°Р·РѕРІРѕРіРѕ Podkop)."
+        info "Clash API на ${CLASH_API} не отвечает (нормально для базового Podkop)."
         return
     fi
     if has_cmd jq; then
@@ -930,9 +930,9 @@ diag_clash() {
         ' 2>/dev/null
     elif has_cmd jsonfilter; then
         _now="$(echo "$_resp" | jsonfilter -e '@.proxies.*.now' 2>/dev/null | head -n 5 | tr '\n' ' ')"
-        ok "Clash API РѕС‚РІРµС‡Р°РµС‚. РђРєС‚РёРІРЅС‹Рµ РІС‹Р±РѕСЂС‹: ${_now:-РЅ/Рґ}"
+        ok "Clash API отвечает. Активные выборы: ${_now:-н/д}"
     else
-        ok "Clash API РѕС‚РІРµС‡Р°РµС‚."
+        ok "Clash API отвечает."
     fi
 }
 
@@ -948,19 +948,19 @@ diag_all() {
 menu_diagnostics() {
     while true; do
         render_header
-        printf "${C_BOLD}Р”РёР°РіРЅРѕСЃС‚РёРєР°:${C_RST}\n"
-        printf "  1) Р Р°Р·РґРµР»РµРЅРёРµ DNS (FakeIP vs Direct/Zapret + AAAA)\n"
-        printf "  2) Р–РёРІС‹Рµ HTTPS-РїСЂРѕР±С‹ РїРѕ РєРѕРЅС‚СѓСЂР°Рј\n"
-        printf "  3) РџРёРЅРі VPN-Р°СѓС‚Р±Р°СѓРЅРґРѕРІ Рё РїСЂСЏРјРѕР№ РІРЅРµС€РЅРёР№ IP\n"
-        printf "  4) РџСЂРѕРІРµСЂРєР° РєРѕРЅРєСЂРµС‚РЅРѕРіРѕ РґРѕРјРµРЅР° (DNS + curl + check_route)\n"
-        printf "  5) 15-СЃРµРє Р·Р°С…РІР°С‚ DNS-Р·Р°РїСЂРѕСЃРѕРІ СѓСЃС‚СЂРѕР№СЃС‚РІР° (LAN)\n"
-        printf "  6) РЎСЂРµР· conntrack (Р·Р°РІРёСЃС€РёРµ SYN_SENT)\n"
-        printf "  7) РРЅСЃРїРµРєС†РёСЏ nfqws Рё СЃРїРёСЃРєРѕРІ РёСЃРєР»СЋС‡РµРЅРёР№\n"
-        printf "  8) РџРѕСЃР»РµРґРЅРёРµ РѕС€РёР±РєРё РІ Р»РѕРіР°С… (logread)\n"
-        printf "  9) РЎС‚Р°С‚СѓСЃ Clash API Рё Р·Р°РґРµСЂР¶РєРё URLTest (NetShift)\n"
-        printf "  a) Р—Р°РїСѓСЃС‚РёС‚СЊ Р±Р°Р·РѕРІСѓСЋ РґРёР°РіРЅРѕСЃС‚РёРєСѓ СЂР°Р·РѕРј\n"
-        printf "  0) РќР°Р·Р°Рґ\n"
-        printf "\nР’С‹Р±РѕСЂ: "
+        printf "${C_BOLD}Диагностика:${C_RST}\n"
+        printf "  1) Разделение DNS (FakeIP vs Direct/Zapret + AAAA)\n"
+        printf "  2) Живые HTTPS-пробы по контурам\n"
+        printf "  3) Пинг VPN-аутбаундов и прямой внешний IP\n"
+        printf "  4) Проверка конкретного домена (DNS + curl + check_route)\n"
+        printf "  5) 15-сек захват DNS-запросов устройства (LAN)\n"
+        printf "  6) Срез conntrack (зависшие SYN_SENT)\n"
+        printf "  7) Инспекция nfqws и списков исключений\n"
+        printf "  8) Последние ошибки в логах (logread)\n"
+        printf "  9) Статус Clash API и задержки URLTest (NetShift)\n"
+        printf "  a) Запустить базовую диагностику разом\n"
+        printf "  0) Назад\n"
+        printf "\nВыбор: "
         read -r _ch
         case "$_ch" in
             1) diag_dns; pause ;;
@@ -974,7 +974,7 @@ menu_diagnostics() {
             9) diag_clash; pause ;;
             a|A) diag_all; pause ;;
             0) return ;;
-            *) warn "РќРµРІРµСЂРЅС‹Р№ РІС‹Р±РѕСЂ."; sleep 1 ;;
+            *) warn "Неверный выбор."; sleep 1 ;;
         esac
     done
 }
@@ -996,16 +996,16 @@ enable_cron_sync() {
     (crontab -l 2>/dev/null | grep -Ev '(rgs|cbou) sync'; echo "${_min} * * * * ${RGS_BIN} sync >/dev/null 2>&1") | crontab -
     /etc/init.d/cron enable >/dev/null 2>&1
     /etc/init.d/cron restart >/dev/null 2>&1
-    ok "Cron РЅР°СЃС‚СЂРѕРµРЅ: Р·Р°РїСѓСЃРє РєР°Р¶РґС‹Р№ С‡Р°СЃ РІ :${_min} (${RGS_BIN} sync)."
+    ok "Cron настроен: запуск каждый час в :${_min} (${RGS_BIN} sync)."
 }
 
 tool_cron_sync() {
-    printf "\n${C_BOLD}РЎРёРЅС…СЂРѕРЅРёР·Р°С†РёСЏ VPN-IP, РїРѕРґСЃРµС‚РµР№, DNS + Cron${C_RST}\n"
-    printf "  1) Р’С‹РїРѕР»РЅРёС‚СЊ СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёСЋ СЃРµР№С‡Р°СЃ (СѓРїСЂР°РІР»СЏРµРјС‹Р№ Р±Р»РѕРє rgs-auto)\n"
-    printf "  2) Р’РєР»СЋС‡РёС‚СЊ РїРѕС‡Р°СЃРѕРІРѕР№ cron (Р°РІС‚РѕРїРѕРґСЃС‚СЂРѕР№РєР° РїРѕРґ Podkop/NetShift)\n"
-    printf "  3) РћС‚РєР»СЋС‡РёС‚СЊ cron-СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёСЋ\n"
-    printf "  0) РќР°Р·Р°Рґ\n"
-    printf "\nР’С‹Р±РѕСЂ: "
+    printf "\n${C_BOLD}Синхронизация VPN-IP, подсетей, DNS + Cron${C_RST}\n"
+    printf "  1) Выполнить синхронизацию сейчас (управляемый блок rgs-auto)\n"
+    printf "  2) Включить почасовой cron (автоподстройка под Podkop/NetShift)\n"
+    printf "  3) Отключить cron-синхронизацию\n"
+    printf "  0) Назад\n"
+    printf "\nВыбор: "
     read -r _c
     case "$_c" in
         1)
@@ -1017,7 +1017,7 @@ tool_cron_sync() {
         3)
             (crontab -l 2>/dev/null | grep -Ev '(rgs|cbou) sync') | crontab -
             /etc/init.d/cron restart >/dev/null 2>&1
-            ok "Cron-Р·Р°РґР°С‡Р° rgs sync СѓРґР°Р»РµРЅР°."
+            ok "Cron-задача rgs sync удалена."
             ;;
         0) return ;;
     esac
@@ -1033,7 +1033,7 @@ add_domains_to_file() {
         _dom="$(echo "$_raw" | tr 'A-Z' 'a-z' | sed 's|^https\?://||; s|/.*||')"
         [ -z "$_dom" ] && continue
         if grep -Fqx "$_dom" "$_target_file" 2>/dev/null; then
-            info "РЈР¶Рµ РІ СЃРїРёСЃРєРµ ($(basename "$_target_file")): ${_dom}"
+            info "Уже в списке ($(basename "$_target_file")): ${_dom}"
         else
             # Insert before managed block if present, else append
             if grep -q '^# >>> rgs-auto-begin' "$_target_file" 2>/dev/null; then
@@ -1044,7 +1044,7 @@ add_domains_to_file() {
             else
                 echo "$_dom" >> "$_target_file"
             fi
-            ok "Р”РѕР±Р°РІР»РµРЅ РІ $(basename "$_target_file"): ${_dom}"
+            ok "Добавлен в $(basename "$_target_file"): ${_dom}"
             _changed=1
         fi
     done
@@ -1054,7 +1054,7 @@ add_domains_to_file() {
             _dom="$(echo "$_raw" | tr 'A-Z' 'a-z' | sed 's|^https\?://||; s|/.*||')"
             [ -z "$_dom" ] && continue
             _code="$(curl -4 -sS -o /dev/null -m 5 -w '%{http_code}' "https://${_dom}" 2>/dev/null)"
-            info "РџСЂРѕРІРµСЂРєР° https://${_dom} -> HTTP ${_code:-000}"
+            info "Проверка https://${_dom} -> HTTP ${_code:-000}"
         done
     fi
 }
@@ -1078,17 +1078,17 @@ dedup_single_file() {
     _after="$(wc -l < "${RGS_TMP}/dedup.tmp" | tr -d ' ')"
     if [ "$_after" -lt "$_before" ]; then
         mv "${RGS_TMP}/dedup.tmp" "$_f"
-        ok "$(basename "$_f"): Р±С‹Р»Рѕ ${_before} СЃС‚СЂРѕРє -> СЃС‚Р°Р»Рѕ ${_after} (СѓР±СЂР°РЅРѕ $((_before - _after)))."
+        ok "$(basename "$_f"): было ${_before} строк -> стало ${_after} (убрано $((_before - _after)))."
         return 0
     else
         rm -f "${RGS_TMP}/dedup.tmp"
-        info "$(basename "$_f"): РґСѓР±Р»РµР№ Рё Р»РёС€РЅРёС… РїСѓСЃС‚С‹С… СЃС‚СЂРѕРє РЅРµ РЅР°Р№РґРµРЅРѕ (${_before} СЃС‚СЂРѕРє)."
+        info "$(basename "$_f"): дублей и лишних пустых строк не найдено (${_before} строк)."
         return 1
     fi
 }
 
 tool_dedup_lists() {
-    printf "\n${C_BOLD}Р”РµРґСѓРїР»РёРєР°С†РёСЏ Рё С‡РёСЃС‚РєР° СЃРїРёСЃРєРѕРІ Zapret${C_RST}\n"
+    printf "\n${C_BOLD}Дедупликация и чистка списков Zapret${C_RST}\n"
     backup_zapret_lists
     _any=0
     dedup_single_file "$ZAPRET_IP_EXC" && _any=1
@@ -1098,41 +1098,41 @@ tool_dedup_lists() {
 }
 
 tool_domain_manage() {
-    printf "\n${C_BOLD}РЈРїСЂР°РІР»РµРЅРёРµ РґРѕРјРµРЅР°РјРё Zapret${C_RST}\n"
-    printf "  1) Р”РѕР±Р°РІРёС‚СЊ РґРѕРјРµРЅ(С‹) РІ РРЎРљР›Р®Р§Р•РќРРЇ (zapret-hosts-user-exclude.txt)\n"
-    printf "  2) Р”РѕР±Р°РІРёС‚СЊ РґРѕРјРµРЅ(С‹) РІ РҐРћРЎРўР›РРЎРў   (zapret-hosts-user.txt)\n"
-    printf "  3) РџРѕРєР°Р·Р°С‚СЊ РїРѕСЃР»РµРґРЅРёРµ 15 СЃС‚СЂРѕРє exclude / user hostlist\n"
-    printf "  4) РЈРґР°Р»РёС‚СЊ РґРѕРјРµРЅ РёР· zapret-hosts-user-exclude.txt\n"
-    printf "  5) РџРѕС‡РёСЃС‚РёС‚СЊ РґСѓР±Р»Рё Рё РїСѓСЃС‚С‹Рµ СЃС‚СЂРѕРєРё РІ СЃРїРёСЃРєР°С… Zapret\n"
-    printf "  0) РќР°Р·Р°Рґ\n"
-    printf "\nР’С‹Р±РѕСЂ: "
+    printf "\n${C_BOLD}Управление доменами Zapret${C_RST}\n"
+    printf "  1) Добавить домен(ы) в ИСКЛЮЧЕНИЯ (zapret-hosts-user-exclude.txt)\n"
+    printf "  2) Добавить домен(ы) в ХОСТЛИСТ   (zapret-hosts-user.txt)\n"
+    printf "  3) Показать последние 15 строк exclude / user hostlist\n"
+    printf "  4) Удалить домен из zapret-hosts-user-exclude.txt\n"
+    printf "  5) Почистить дубли и пустые строки в списках Zapret\n"
+    printf "  0) Назад\n"
+    printf "\nВыбор: "
     read -r _dch
     case "$_dch" in
         1)
-            printf "Р’РІРµРґРёС‚Рµ РѕРґРёРЅ РёР»Рё РЅРµСЃРєРѕР»СЊРєРѕ РґРѕРјРµРЅРѕРІ С‡РµСЂРµР· РїСЂРѕР±РµР»: "
+            printf "Введите один или несколько доменов через пробел: "
             read -r _doms
             # shellcheck disable=SC2086
             [ -n "$_doms" ] && add_domains_to_file "$ZAPRET_HOST_EXC" $_doms
             ;;
         2)
-            printf "Р’РІРµРґРёС‚Рµ РѕРґРёРЅ РёР»Рё РЅРµСЃРєРѕР»СЊРєРѕ РґРѕРјРµРЅРѕРІ С‡РµСЂРµР· РїСЂРѕР±РµР»: "
+            printf "Введите один или несколько доменов через пробел: "
             read -r _doms
             # shellcheck disable=SC2086
             [ -n "$_doms" ] && add_domains_to_file "$ZAPRET_HOST_USR" $_doms
             ;;
         3)
-            info "--- zapret-hosts-user-exclude.txt (РїРѕСЃР»РµРґРЅРёРµ 15) ---"
-            [ -f "$ZAPRET_HOST_EXC" ] && tail -n 15 "$ZAPRET_HOST_EXC" || warn "Р¤Р°Р№Р» РЅРµ РЅР°Р№РґРµРЅ."
-            info "--- zapret-hosts-user.txt (РїРѕСЃР»РµРґРЅРёРµ 15) ---"
-            [ -f "$ZAPRET_HOST_USR" ] && tail -n 15 "$ZAPRET_HOST_USR" || warn "Р¤Р°Р№Р» РЅРµ РЅР°Р№РґРµРЅ."
+            info "--- zapret-hosts-user-exclude.txt (последние 15) ---"
+            [ -f "$ZAPRET_HOST_EXC" ] && tail -n 15 "$ZAPRET_HOST_EXC" || warn "Файл не найден."
+            info "--- zapret-hosts-user.txt (последние 15) ---"
+            [ -f "$ZAPRET_HOST_USR" ] && tail -n 15 "$ZAPRET_HOST_USR" || warn "Файл не найден."
             ;;
         4)
-            printf "Р’РІРµРґРёС‚Рµ С‚РѕС‡РЅС‹Р№ РґРѕРјРµРЅ РґР»СЏ СѓРґР°Р»РµРЅРёСЏ: "
+            printf "Введите точный домен для удаления: "
             read -r _dom
             if [ -n "$_dom" ] && [ -f "$ZAPRET_HOST_EXC" ]; then
                 backup_zapret_lists
                 grep -Fvx "$_dom" "$ZAPRET_HOST_EXC" > "${RGS_TMP}/hosts.clean" && mv "${RGS_TMP}/hosts.clean" "$ZAPRET_HOST_EXC"
-                ok "Р”РѕРјРµРЅ ${_dom} СѓРґР°Р»С‘РЅ."
+                ok "Домен ${_dom} удалён."
                 zapret_restart
             fi
             ;;
@@ -1142,30 +1142,30 @@ tool_domain_manage() {
 }
 
 tool_fooling_toggle() {
-    printf "\n${C_BOLD}РџРµСЂРµРєР»СЋС‡Р°С‚РµР»СЊ fooling (ts <-> badseq) вЂ” С„РёРєСЃ Windows ERR_SSL_PROTOCOL_ERROR${C_RST}\n"
+    printf "\n${C_BOLD}Переключатель fooling (ts <-> badseq) — фикс Windows ERR_SSL_PROTOCOL_ERROR${C_RST}\n"
     if [ ! -f "$ZAPRET_CFG" ]; then
-        warn "Р¤Р°Р№Р» ${ZAPRET_CFG} РЅРµ РЅР°Р№РґРµРЅ."
+        warn "Файл ${ZAPRET_CFG} не найден."
         return
     fi
     _ts_cnt="$(grep -c -- '--dpi-desync-fooling=ts' "$ZAPRET_CFG" 2>/dev/null)"
     _bs_cnt="$(grep -c -- '--dpi-desync-fooling=badseq' "$ZAPRET_CFG" 2>/dev/null)"
-    info "Р’ /opt/zapret/config СЃРµР№С‡Р°СЃ: fooling=ts (${_ts_cnt} СЃС‚СЂ.) | fooling=badseq (${_bs_cnt} СЃС‚СЂ.)"
-    printf "\n  1) Р—Р°РјРµРЅРёС‚СЊ fooling=ts -> fooling=badseq (СЃ Р±СЌРєР°РїРѕРј)\n"
-    printf "  2) Р’РµСЂРЅСѓС‚СЊ fooling=badseq -> fooling=ts (СЃ Р±СЌРєР°РїРѕРј)\n"
-    printf "  0) РќР°Р·Р°Рґ\n"
-    printf "\nР’С‹Р±РѕСЂ: "
+    info "В /opt/zapret/config сейчас: fooling=ts (${_ts_cnt} стр.) | fooling=badseq (${_bs_cnt} стр.)"
+    printf "\n  1) Заменить fooling=ts -> fooling=badseq (с бэкапом)\n"
+    printf "  2) Вернуть fooling=badseq -> fooling=ts (с бэкапом)\n"
+    printf "  0) Назад\n"
+    printf "\nВыбор: "
     read -r _ft
     case "$_ft" in
         1)
             backup_zapret_lists
             sed -i 's|--dpi-desync-fooling=ts|--dpi-desync-fooling=badseq|g' "$ZAPRET_CFG"
-            ok "Р—Р°РјРµРЅРµРЅРѕ ts -> badseq."
+            ok "Заменено ts -> badseq."
             zapret_restart
             ;;
         2)
             backup_zapret_lists
             sed -i 's|--dpi-desync-fooling=badseq|--dpi-desync-fooling=ts|g' "$ZAPRET_CFG"
-            ok "Р—Р°РјРµРЅРµРЅРѕ badseq -> ts."
+            ok "Заменено badseq -> ts."
             zapret_restart
             ;;
         0) return ;;
@@ -1184,7 +1184,7 @@ tool_ipv6_hygiene() {
         printf "  dhcp.lan.ra         = %s\n" "${_ra:-default}"
         printf "  dhcp.lan.dhcpv6     = %s\n" "${_d6:-default}"
         printf "  dhcp.lan.ndp        = %s\n" "${_ndp:-default}"
-        printf "  ula_prefix          = %s\n" "${_ula:-СѓРґР°Р»С‘РЅ}"
+        printf "  ula_prefix          = %s\n" "${_ula:-удалён}"
         printf "  dnsmasq.filter_aaaa = %s\n" "${_fa:-0}"
         return
     fi
@@ -1200,7 +1200,7 @@ tool_ipv6_hygiene() {
         /etc/init.d/odhcpd restart >/dev/null 2>&1
         /etc/init.d/dnsmasq restart >/dev/null 2>&1
         /etc/init.d/network reload >/dev/null 2>&1
-        ok "IPv6/Android-РіРёРіРёРµРЅР° РїСЂРёРјРµРЅРµРЅР° (RA/DHCPv6/NDP РѕС‚РєР»СЋС‡РµРЅС‹, filter_aaaa=1, network reload)."
+        ok "IPv6/Android-гигиена применена (RA/DHCPv6/NDP отключены, filter_aaaa=1, network reload)."
         return
     fi
 
@@ -1214,16 +1214,16 @@ tool_ipv6_hygiene() {
         /etc/init.d/odhcpd restart >/dev/null 2>&1
         /etc/init.d/dnsmasq restart >/dev/null 2>&1
         /etc/init.d/network reload >/dev/null 2>&1
-        ok "РЁС‚Р°С‚РЅС‹Рµ РЅР°СЃС‚СЂРѕР№РєРё IPv6 LAN Рё AAAA РІРѕР·РІСЂР°С‰РµРЅС‹."
+        ok "Штатные настройки IPv6 LAN и AAAA возвращены."
         return
     fi
 
-    printf "\n${C_BOLD}IPv6 / Android-РіРёРіРёРµРЅР° (СѓСЃС‚СЂР°РЅРµРЅРёРµ С‚Р°Р№РјР°СѓС‚РѕРІ SLAAC/AAAA)${C_RST}\n"
+    printf "\n${C_BOLD}IPv6 / Android-гигиена (устранение таймаутов SLAAC/AAAA)${C_RST}\n"
     tool_ipv6_hygiene status
-    printf "\n  1) РџСЂРёРјРµРЅРёС‚СЊ С‡РёСЃС‚С‹Р№ IPv4-РїСЂРѕС„РёР»СЊ (РѕС‚РєР»СЋС‡РёС‚СЊ RA/DHCPv6/NDP + filter_aaaa=1)\n"
-    printf "  2) РћС‚РєР°С‚РёС‚СЊ (РІРµСЂРЅСѓС‚СЊ RA/DHCPv6 server + filter_aaaa=0)\n"
-    printf "  0) РќР°Р·Р°Рґ\n"
-    printf "\nР’С‹Р±РѕСЂ: "
+    printf "\n  1) Применить чистый IPv4-профиль (отключить RA/DHCPv6/NDP + filter_aaaa=1)\n"
+    printf "  2) Откатить (вернуть RA/DHCPv6 server + filter_aaaa=0)\n"
+    printf "  0) Назад\n"
+    printf "\nВыбор: "
     read -r _ich
     case "$_ich" in
         1) tool_ipv6_hygiene on ;;
@@ -1244,17 +1244,17 @@ tool_quic_block() {
             if has_cmd nft && nft list set inet fw4 rgs_quic_block >/dev/null 2>&1; then
                 _qcnt="$(nft list set inet fw4 rgs_quic_block 2>/dev/null | grep -Eo '([0-9]{1,3}\.){3}[0-9]{1,3}' | wc -l | tr -d ' ')"
             fi
-            ok "РўРѕС‡РµС‡РЅР°СЏ Р±Р»РѕРєРёСЂРѕРІРєР° QUIC (UDP 443 REJECT): РІРєР»СЋС‡РµРЅР° (РІ СЏРґСЂРµ: ${_qcnt} IP)."
-            info "Р”РѕРјРµРЅС‹ РІ nftset : ${_doms:-РЅРµС‚}"
+            ok "Точечная блокировка QUIC (UDP 443 REJECT): включена (в ядре: ${_qcnt} IP)."
+            info "Домены в nftset : ${_doms:-нет}"
         else
-            info "РўРѕС‡РµС‡РЅР°СЏ Р±Р»РѕРєРёСЂРѕРІРєР° QUIC (UDP 443): РѕС‚РєР»СЋС‡РµРЅР°."
+            info "Точечная блокировка QUIC (UDP 443): отключена."
         fi
         return
     fi
 
     if [ "$_act" = "on" ]; then
         if ! dnsmasq -v 2>/dev/null | grep -q 'nftset'; then
-            fail "РЈСЃС‚Р°РЅРѕРІР»РµРЅРЅС‹Р№ dnsmasq РЅРµ РїРѕРґРґРµСЂР¶РёРІР°РµС‚ nftset (РЅСѓР¶РµРЅ dnsmasq-full)."
+            fail "Установленный dnsmasq не поддерживает nftset (нужен dnsmasq-full)."
             return 1
         fi
         uci -q delete firewall.rgs_block_quic
@@ -1285,7 +1285,7 @@ tool_quic_block() {
 
         /etc/init.d/firewall reload >/dev/null 2>&1
         /etc/init.d/dnsmasq restart >/dev/null 2>&1
-        ok "РўРѕС‡РµС‡РЅР°СЏ Р±Р»РѕРєРёСЂРѕРІРєР° QUIC РІРєР»СЋС‡РµРЅР° РґР»СЏ: $(uci -q get dhcp.rgs_quic_dns.domain)"
+        ok "Точечная блокировка QUIC включена для: $(uci -q get dhcp.rgs_quic_dns.domain)"
         return
     fi
 
@@ -1298,7 +1298,7 @@ tool_quic_block() {
         uci commit dhcp
         /etc/init.d/firewall reload >/dev/null 2>&1
         /etc/init.d/dnsmasq restart >/dev/null 2>&1
-        ok "РўРѕС‡РµС‡РЅР°СЏ Р±Р»РѕРєРёСЂРѕРІРєР° QUIC РѕС‚РєР»СЋС‡РµРЅР°."
+        ok "Точечная блокировка QUIC отключена."
         return
     fi
 
@@ -1309,7 +1309,7 @@ tool_quic_block() {
         uci add_list dhcp.rgs_quic_dns.domain="$_d"
         uci commit dhcp
         /etc/init.d/dnsmasq restart >/dev/null 2>&1
-        ok "Р”РѕРјРµРЅ ${_d} РґРѕР±Р°РІР»РµРЅ РІ С‚РѕС‡РµС‡РЅСѓСЋ Р±Р»РѕРєРёСЂРѕРІРєСѓ QUIC."
+        ok "Домен ${_d} добавлен в точечную блокировку QUIC."
         return
     fi
 
@@ -1318,29 +1318,29 @@ tool_quic_block() {
         uci -q del_list dhcp.rgs_quic_dns.domain="$_d"
         uci commit dhcp
         /etc/init.d/dnsmasq restart >/dev/null 2>&1
-        ok "Р”РѕРјРµРЅ ${_d} СѓРґР°Р»С‘РЅ РёР· С‚РѕС‡РµС‡РЅРѕР№ Р±Р»РѕРєРёСЂРѕРІРєРё QUIC."
+        ok "Домен ${_d} удалён из точечной блокировки QUIC."
         return
     fi
 
-    printf "\n${C_BOLD}РўРѕС‡РµС‡РЅР°СЏ Р±Р»РѕРєРёСЂРѕРІРєР° QUIC (dnsmasq nftset -> fw4 UDP 443 REJECT)${C_RST}\n"
+    printf "\n${C_BOLD}Точечная блокировка QUIC (dnsmasq nftset -> fw4 UDP 443 REJECT)${C_RST}\n"
     tool_quic_block status
-    printf "\n  1) Р’РєР»СЋС‡РёС‚СЊ (РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ: googlevideo.com вЂ” РЅРµ С‚СЂРѕРіР°РµС‚ OAuth)\n"
-    printf "  2) РћС‚РєР»СЋС‡РёС‚СЊ Рё СѓРґР°Р»РёС‚СЊ РїСЂР°РІРёР»Р°\n"
-    printf "  3) Р”РѕР±Р°РІРёС‚СЊ РґРѕРјРµРЅ РІ СЃРїРёСЃРѕРє Р±Р»РѕРєРёСЂРѕРІРєРё QUIC\n"
-    printf "  4) РЈРґР°Р»РёС‚СЊ РґРѕРјРµРЅ РёР· СЃРїРёСЃРєР° Р±Р»РѕРєРёСЂРѕРІРєРё QUIC\n"
-    printf "  0) РќР°Р·Р°Рґ\n"
-    printf "\nР’С‹Р±РѕСЂ: "
+    printf "\n  1) Включить (по умолчанию: googlevideo.com — не трогает OAuth)\n"
+    printf "  2) Отключить и удалить правила\n"
+    printf "  3) Добавить домен в список блокировки QUIC\n"
+    printf "  4) Удалить домен из списка блокировки QUIC\n"
+    printf "  0) Назад\n"
+    printf "\nВыбор: "
     read -r _qch
     case "$_qch" in
         1) tool_quic_block on ;;
         2) tool_quic_block off ;;
         3)
-            printf "Р’РІРµРґРёС‚Рµ РґРѕРјРµРЅ (РЅР°РїСЂРёРјРµСЂ, googlevideo.com): "
+            printf "Введите домен (например, googlevideo.com): "
             read -r _d
             [ -n "$_d" ] && tool_quic_block add "$_d"
             ;;
         4)
-            printf "Р’РІРµРґРёС‚Рµ РґРѕРјРµРЅ РґР»СЏ СѓРґР°Р»РµРЅРёСЏ: "
+            printf "Введите домен для удаления: "
             read -r _d
             [ -n "$_d" ] && tool_quic_block del "$_d"
             ;;
@@ -1360,7 +1360,7 @@ tool_direct_bypass() {
 
     if [ "$_act" = "on" ]; then
         if [ -f "$RGS_BYPASS_STATE" ]; then
-            warn "Р РµР¶РёРј Direct Bypass СѓР¶Рµ Р°РєС‚РёРІРµРЅ."
+            warn "Режим Direct Bypass уже активен."
             return
         fi
         : > "$RGS_BYPASS_STATE"
@@ -1377,35 +1377,35 @@ tool_direct_bypass() {
             /etc/init.d/zapret stop >/dev/null 2>&1
         fi
         [ -x /etc/init.d/dnsmasq ] && /etc/init.d/dnsmasq reload >/dev/null 2>&1
-        warn "Р Р•Р–РРњ DIRECT BYPASS Р’РљР›Р®Р§РЃРќ: РІРµСЃСЊ С‚СЂР°С„РёРє РёРґС‘С‚ РЅР°РїСЂСЏРјСѓСЋ РІ WAN."
-        info "Р§С‚РѕР±С‹ РІРµСЂРЅСѓС‚СЊ РІСЃС‘ РѕР±СЂР°С‚РЅРѕ, Р·Р°РїСѓСЃС‚РёС‚Рµ: rgs bypass off (РёР»Рё РІС‹Р±РµСЂРёС‚Рµ СЌС‚РѕС‚ РїСѓРЅРєС‚ РїРѕРІС‚РѕСЂРЅРѕ)."
+        warn "РЕЖИМ DIRECT BYPASS ВКЛЮЧЁН: весь трафик идёт напрямую в WAN."
+        info "Чтобы вернуть всё обратно, запустите: rgs bypass off (или выберите этот пункт повторно)."
     elif [ "$_act" = "off" ]; then
         if [ ! -f "$RGS_BYPASS_STATE" ]; then
-            info "Р РµР¶РёРј Direct Bypass РЅРµ Р°РєС‚РёРІРµРЅ."
+            info "Режим Direct Bypass не активен."
             return
         fi
         while read -r _svc; do
             [ -z "$_svc" ] && continue
             if [ -x "/etc/init.d/${_svc}" ]; then
-                info "Р—Р°РїСѓСЃРє ${_svc}..."
+                info "Запуск ${_svc}..."
                 "/etc/init.d/${_svc}" start >/dev/null 2>&1
             fi
         done < "$RGS_BYPASS_STATE"
         rm -f "$RGS_BYPASS_STATE"
         [ -x /etc/init.d/dnsmasq ] && /etc/init.d/dnsmasq reload >/dev/null 2>&1
-        ok "РћР±С…РѕРґС‹ РІРѕСЃСЃС‚Р°РЅРѕРІР»РµРЅС‹ вЂ” СЂРµР¶РёРј Direct Bypass РІС‹РєР»СЋС‡РµРЅ."
+        ok "Обходы восстановлены — режим Direct Bypass выключен."
     fi
 }
 
 tool_bootstrap() {
-    printf "\n${C_BOLD}=== РњР°СЃС‚РµСЂ РїРµСЂРІРёС‡РЅРѕР№ РЅР°СЃС‚СЂРѕР№РєРё (rgs bootstrap) ===${C_RST}\n"
-    info "Р‘СѓРґСѓС‚ РІС‹РїРѕР»РЅРµРЅС‹: СѓСЃС‚Р°РЅРѕРІРєР° /usr/bin/rgs -> IPv6/Android-РіРёРіРёРµРЅР° -> СЌРєСЂР°РЅРёСЂРѕРІР°РЅРёРµ Zapret -> cron -> diag."
+    printf "\n${C_BOLD}=== Мастер первичной настройки (rgs bootstrap) ===${C_RST}\n"
+    info "Будут выполнены: установка /usr/bin/rgs -> IPv6/Android-гигиена -> экранирование Zapret -> cron -> diag."
     if [ -t 0 ] && [ "${1:-}" != "-y" ]; then
-        printf "РџСЂРѕРґРѕР»Р¶РёС‚СЊ? [y/N]: "
+        printf "Продолжить? [y/N]: "
         read -r _ans
         case "$_ans" in
-            y|Y|Рґ|Р”) ;;
-            *) info "РћС‚РјРµРЅРµРЅРѕ."; return ;;
+            y|Y|д|Д) ;;
+            *) info "Отменено."; return ;;
         esac
     fi
     self_install
@@ -1415,53 +1415,53 @@ tool_bootstrap() {
     apply_shielding 0
     enable_cron_sync
     diag_all
-    ok "РџРµСЂРІРёС‡РЅР°СЏ РЅР°СЃС‚СЂРѕР№РєР° RouteGuard Р·Р°РІРµСЂС€РµРЅР°."
+    ok "Первичная настройка RouteGuard завершена."
 }
 
 clean_restart_stack() {
     _pkg="$(detect_proxy_pkg)"
     if [ "$_pkg" = "podkop" ] && [ -x /etc/init.d/podkop ]; then
-        info "РџРµСЂРµР·Р°РїСѓСЃРє Podkop..."
+        info "Перезапуск Podkop..."
         /etc/init.d/podkop restart >/dev/null 2>&1
     elif [ "$_pkg" = "netshift" ] && [ -x /etc/init.d/netshift ]; then
-        info "РџРµСЂРµР·Р°РїСѓСЃРє NetShift..."
+        info "Перезапуск NetShift..."
         /etc/init.d/netshift restart >/dev/null 2>&1
     fi
     zapret_restart
     if [ -x /etc/init.d/dnsmasq ]; then
         /etc/init.d/dnsmasq reload >/dev/null 2>&1
-        ok "dnsmasq РїРµСЂРµР·Р°РіСЂСѓР¶РµРЅ."
+        ok "dnsmasq перезагружен."
     fi
 }
 
 tool_service_ops() {
     _pkg="$(detect_proxy_pkg)"
-    printf "\n${C_BOLD}РћР±СЃР»СѓР¶РёРІР°РЅРёРµ Рё РїРµСЂРµР·Р°РїСѓСЃРє СЃРІСЏР·РєРё${C_RST}\n"
-    printf "  1) Р§РёСЃС‚С‹Р№ РїРµСЂРµР·Р°РїСѓСЃРє РІСЃРµР№ СЃРІСЏР·РєРё (Proxy + Zapret + dnsmasq)\n"
+    printf "\n${C_BOLD}Обслуживание и перезапуск связки${C_RST}\n"
+    printf "  1) Чистый перезапуск всей связки (Proxy + Zapret + dnsmasq)\n"
     if [ -f "$RGS_BYPASS_STATE" ]; then
-        printf "  2) ${C_GRN}Р’Р«РљР›Р®Р§РРўР¬ СЂРµР¶РёРј Direct Bypass (РІРµСЂРЅСѓС‚СЊ РѕР±С…РѕРґС‹)${C_RST}\n"
+        printf "  2) ${C_GRN}ВЫКЛЮЧИТЬ режим Direct Bypass (вернуть обходы)${C_RST}\n"
     else
-        printf "  2) ${C_YLW}Р’РљР›Р®Р§РРўР¬ Р°РІР°СЂРёР№РЅС‹Р№ Direct Bypass (РІСЃС‘ РЅР°РїСЂСЏРјСѓСЋ РІ WAN)${C_RST}\n"
+        printf "  2) ${C_YLW}ВКЛЮЧИТЬ аварийный Direct Bypass (всё напрямую в WAN)${C_RST}\n"
     fi
     if [ "$_pkg" = "podkop" ]; then
-        printf "  3) РћР±РЅРѕРІРёС‚СЊ СЃРїРёСЃРєРё Podkop (list_update) + РїРµСЂРµР·Р°РїСѓСЃРє\n"
+        printf "  3) Обновить списки Podkop (list_update) + перезапуск\n"
     elif [ "$_pkg" = "netshift" ]; then
-        printf "  3) Р“РѕСЂСЏС‡РµРµ РѕР±РЅРѕРІР»РµРЅРёРµ РїРѕРґРїРёСЃРѕРє NetShift + rgs sync\n"
-        printf "  4) РђРІР°СЂРёР№РЅРѕ СЃРЅСЏС‚СЊ kill switch NetShift (block_leaks=0)\n"
+        printf "  3) Горячее обновление подписок NetShift + rgs sync\n"
+        printf "  4) Аварийно снять kill switch NetShift (block_leaks=0)\n"
     fi
-    printf "  0) РќР°Р·Р°Рґ\n"
-    printf "\nР’С‹Р±РѕСЂ: "
+    printf "  0) Назад\n"
+    printf "\nВыбор: "
     read -r _sch
     case "$_sch" in
         1) clean_restart_stack ;;
         2) tool_direct_bypass ;;
         3)
             if [ "$_pkg" = "podkop" ] && [ -x /usr/bin/podkop ]; then
-                info "РћР±РЅРѕРІР»РµРЅРёРµ СЃРїРёСЃРєРѕРІ Podkop..."
+                info "Обновление списков Podkop..."
                 /usr/bin/podkop list_update
                 clean_restart_stack
             elif [ "$_pkg" = "netshift" ] && [ -x /usr/bin/netshift ]; then
-                info "РћР±РЅРѕРІР»РµРЅРёРµ РїРѕРґРїРёСЃРѕРє NetShift..."
+                info "Обновление подписок NetShift..."
                 /usr/bin/netshift subscription_update
                 extract_config_targets
                 compute_zapret_diff
@@ -1473,7 +1473,7 @@ tool_service_ops() {
                 uci set netshift.settings.block_leaks='0'
                 uci commit netshift
                 /etc/init.d/netshift restart >/dev/null 2>&1
-                ok "Kill switch NetShift (block_leaks) РѕС‚РєР»СЋС‡С‘РЅ."
+                ok "Kill switch NetShift (block_leaks) отключён."
             fi
             ;;
         0) return ;;
@@ -1482,14 +1482,14 @@ tool_service_ops() {
 
 tool_backups() {
     ensure_dirs
-    printf "\n${C_BOLD}Р РµР·РµСЂРІРЅС‹Рµ РєРѕРїРёРё Zapret (%s)${C_RST}\n" "$RGS_BACKUP_DIR"
+    printf "\n${C_BOLD}Резервные копии Zapret (%s)${C_RST}\n" "$RGS_BACKUP_DIR"
     ls -1t "$RGS_BACKUP_DIR" 2>/dev/null | head -n 12 | sed 's/^/  /'
-    printf "\n  1) РЎРѕР·РґР°С‚СЊ Р±СЌРєР°Рї СЃРµР№С‡Р°СЃ (СЃРїРёСЃРєРё + /opt/zapret/config)\n"
-    printf "  2) Р’РѕСЃСЃС‚Р°РЅРѕРІРёС‚СЊ РїРѕСЃР»РµРґРЅРёР№ Р±СЌРєР°Рї zapret-ip-exclude.txt\n"
-    printf "  3) Р’РѕСЃСЃС‚Р°РЅРѕРІРёС‚СЊ РїРѕСЃР»РµРґРЅРёР№ Р±СЌРєР°Рї zapret-hosts-user-exclude.txt\n"
-    printf "  4) Р’РѕСЃСЃС‚Р°РЅРѕРІРёС‚СЊ РїРѕСЃР»РµРґРЅРёР№ Р±СЌРєР°Рї /opt/zapret/config\n"
-    printf "  0) РќР°Р·Р°Рґ\n"
-    printf "\nР’С‹Р±РѕСЂ: "
+    printf "\n  1) Создать бэкап сейчас (списки + /opt/zapret/config)\n"
+    printf "  2) Восстановить последний бэкап zapret-ip-exclude.txt\n"
+    printf "  3) Восстановить последний бэкап zapret-hosts-user-exclude.txt\n"
+    printf "  4) Восстановить последний бэкап /opt/zapret/config\n"
+    printf "  0) Назад\n"
+    printf "\nВыбор: "
     read -r _bch
     case "$_bch" in
         1) backup_zapret_lists ;;
@@ -1497,30 +1497,30 @@ tool_backups() {
             _last="$(ls -1t "${RGS_BACKUP_DIR}"/zapret-ip-exclude.*.bak 2>/dev/null | head -n1)"
             if [ -n "$_last" ]; then
                 cp "$_last" "$ZAPRET_IP_EXC"
-                ok "Р’РѕСЃСЃС‚Р°РЅРѕРІР»РµРЅРѕ РёР· $(basename "$_last")."
+                ok "Восстановлено из $(basename "$_last")."
                 zapret_restart
             else
-                warn "Р‘СЌРєР°РїС‹ zapret-ip-exclude РЅРµ РЅР°Р№РґРµРЅС‹."
+                warn "Бэкапы zapret-ip-exclude не найдены."
             fi
             ;;
         3)
             _last="$(ls -1t "${RGS_BACKUP_DIR}"/zapret-hosts-user-exclude.*.bak 2>/dev/null | head -n1)"
             if [ -n "$_last" ]; then
                 cp "$_last" "$ZAPRET_HOST_EXC"
-                ok "Р’РѕСЃСЃС‚Р°РЅРѕРІР»РµРЅРѕ РёР· $(basename "$_last")."
+                ok "Восстановлено из $(basename "$_last")."
                 zapret_restart
             else
-                warn "Р‘СЌРєР°РїС‹ zapret-hosts-user-exclude РЅРµ РЅР°Р№РґРµРЅС‹."
+                warn "Бэкапы zapret-hosts-user-exclude не найдены."
             fi
             ;;
         4)
             _last="$(ls -1t "${RGS_BACKUP_DIR}"/zapret-config.*.bak 2>/dev/null | head -n1)"
             if [ -n "$_last" ]; then
                 cp "$_last" "$ZAPRET_CFG"
-                ok "Р’РѕСЃСЃС‚Р°РЅРѕРІР»РµРЅРѕ РёР· $(basename "$_last")."
+                ok "Восстановлено из $(basename "$_last")."
                 zapret_restart
             else
-                warn "Р‘СЌРєР°РїС‹ /opt/zapret/config РЅРµ РЅР°Р№РґРµРЅС‹."
+                warn "Бэкапы /opt/zapret/config не найдены."
             fi
             ;;
         0) return ;;
@@ -1530,17 +1530,17 @@ tool_backups() {
 menu_tools() {
     while true; do
         render_header
-        printf "${C_BOLD}РЈС‚РёР»РёС‚С‹ РїСЂР°РІРєРё:${C_RST}\n"
-        printf "  1) РЎРёРЅС…СЂРѕРЅРёР·Р°С†РёСЏ VPN-IP / РїРѕРґСЃРµС‚РµР№ / DNS Рё Cron\n"
-        printf "  2) РЈРїСЂР°РІР»РµРЅРёРµ РґРѕРјРµРЅР°РјРё Zapret (exclude / hostlist / РґРµРґСѓРїР»РёРєР°С†РёСЏ)\n"
-        printf "  3) РџРµСЂРµРєР»СЋС‡Р°С‚РµР»СЊ fooling (ts <-> badseq, С„РёРєСЃ Windows SSL)\n"
-        printf "  4) IPv6 / Android-РіРёРіРёРµРЅР° (RA / DHCPv6 / filter_aaaa)\n"
-        printf "  5) РўРѕС‡РµС‡РЅР°СЏ Р±Р»РѕРєРёСЂРѕРІРєР° QUIC РїРѕ РґРѕРјРµРЅР°Рј (dnsmasq nftset)\n"
-        printf "  6) РћР±СЃР»СѓР¶РёРІР°РЅРёРµ, РїРµСЂРµР·Р°РїСѓСЃРє Рё Р°РІР°СЂРёР№РЅС‹Р№ Direct Bypass\n"
-        printf "  7) Р РµР·РµСЂРІРЅС‹Рµ РєРѕРїРёРё Рё РѕС‚РєР°С‚ Zapret\n"
-        printf "  8) РњР°СЃС‚РµСЂ РїРµСЂРІРёС‡РЅРѕР№ РЅР°СЃС‚СЂРѕР№РєРё (РїРѕРґ С‡РёСЃС‚С‹Р№ СЂРѕСѓС‚РµСЂ)\n"
-        printf "  0) РќР°Р·Р°Рґ\n"
-        printf "\nР’С‹Р±РѕСЂ: "
+        printf "${C_BOLD}Утилиты правки:${C_RST}\n"
+        printf "  1) Синхронизация VPN-IP / подсетей / DNS и Cron\n"
+        printf "  2) Управление доменами Zapret (exclude / hostlist / дедупликация)\n"
+        printf "  3) Переключатель fooling (ts <-> badseq, фикс Windows SSL)\n"
+        printf "  4) IPv6 / Android-гигиена (RA / DHCPv6 / filter_aaaa)\n"
+        printf "  5) Точечная блокировка QUIC по доменам (dnsmasq nftset)\n"
+        printf "  6) Обслуживание, перезапуск и аварийный Direct Bypass\n"
+        printf "  7) Резервные копии и откат Zapret\n"
+        printf "  8) Мастер первичной настройки (под чистый роутер)\n"
+        printf "  0) Назад\n"
+        printf "\nВыбор: "
         read -r _ch
         case "$_ch" in
             1) tool_cron_sync; pause ;;
@@ -1552,7 +1552,7 @@ menu_tools() {
             7) tool_backups; pause ;;
             8) tool_bootstrap; pause ;;
             0) return ;;
-            *) warn "РќРµРІРµСЂРЅС‹Р№ РІС‹Р±РѕСЂ."; sleep 1 ;;
+            *) warn "Неверный выбор."; sleep 1 ;;
         esac
     done
 }
@@ -1564,56 +1564,56 @@ menu_tools() {
 menu_faq() {
     while true; do
         render_header
-        printf "${C_BOLD}FAQ РїРѕ РёРЅСЃС‚СЂСѓРјРµРЅС‚Р°Рј СЃРІСЏР·РєРё:${C_RST}\n"
-        printf "  1) Podkop / NetShift Рё FakeIP (198.18.0.0/15)\n"
-        printf "  2) Zapret (nfqws), POSTNAT=1 Рё FLOWOFFLOAD=none\n"
-        printf "  3) Р—Р°С‡РµРј СЌРєСЂР°РЅРёСЂРѕРІР°С‚СЊ Р°СѓС‚Р±Р°СѓРЅРґС‹, РїРѕРґСЃРµС‚Рё Рё DNS (Р±Р»РѕРє rgs-auto)\n"
-        printf "  4) IPv6 / Android-РіРёРіРёРµРЅР° Рё Windows ERR_SSL_PROTOCOL_ERROR\n"
-        printf "  0) РќР°Р·Р°Рґ\n"
-        printf "\nР’С‹Р±РѕСЂ: "
+        printf "${C_BOLD}FAQ по инструментам связки:${C_RST}\n"
+        printf "  1) Podkop / NetShift и FakeIP (198.18.0.0/15)\n"
+        printf "  2) Zapret (nfqws), POSTNAT=1 и FLOWOFFLOAD=none\n"
+        printf "  3) Зачем экранировать аутбаунды, подсети и DNS (блок rgs-auto)\n"
+        printf "  4) IPv6 / Android-гигиена и Windows ERR_SSL_PROTOCOL_ERROR\n"
+        printf "  0) Назад\n"
+        printf "\nВыбор: "
         read -r _fch
         case "$_fch" in
             1)
                 cat << 'EOF'
 
 [Podkop / NetShift + FakeIP]
-- Podkop Рё NetShift СѓРїСЂР°РІР»СЏСЋС‚ sing-box РЅР° OpenWrt РґР»СЏ СЃРµР»РµРєС‚РёРІРЅРѕР№ РјР°СЂС€СЂСѓС‚РёР·Р°С†РёРё.
-- FakeIP (198.18.0.0/15) РїРѕРґРјРµРЅСЏРµС‚ DNS-РѕС‚РІРµС‚С‹ РґР»СЏ С‚СѓРЅРЅРµР»СЊРЅС‹С… РґРѕРјРµРЅРѕРІ РјРіРЅРѕРІРµРЅРЅРѕ,
-  С‡С‚РѕР±С‹ sing-box РјР°СЂС€СЂСѓС‚РёР·РёСЂРѕРІР°Р» РёС… РїРѕ РґРѕРјРµРЅСѓ Р±РµР· РѕР¶РёРґР°РЅРёСЏ РІРЅРµС€РЅРµРіРѕ DNS.
-- NetShift РґРѕРїРѕР»РЅРёС‚РµР»СЊРЅРѕ РїРѕРґРґРµСЂР¶РёРІР°РµС‚ Subscription URL, URLTest/Selector Рё Clash API (:9090).
+- Podkop и NetShift управляют sing-box на OpenWrt для селективной маршрутизации.
+- FakeIP (198.18.0.0/15) подменяет DNS-ответы для туннельных доменов мгновенно,
+  чтобы sing-box маршрутизировал их по домену без ожидания внешнего DNS.
+- NetShift дополнительно поддерживает Subscription URL, URLTest/Selector и Clash API (:9090).
 EOF
                 pause ;;
             2)
                 cat << 'EOF'
 
-[Zapret (nfqws), POSTNAT=1 Рё FLOWOFFLOAD=none]
-- nfqws СЂР°Р±РѕС‚Р°РµС‚ С‡РµСЂРµР· СЏРґРµСЂРЅСѓСЋ РѕС‡РµСЂРµРґСЊ NFQUEUE Рё РјРѕРґРёС„РёС†РёСЂСѓРµС‚ РїРµСЂРІС‹Рµ РїР°РєРµС‚С‹ TCP/UDP.
-- POSTNAT=1 РЅСѓР¶РµРЅ, С‡С‚РѕР±С‹ Zapret РєРѕСЂСЂРµРєС‚РЅРѕ РѕР±СЂР°Р±Р°С‚С‹РІР°Р» РёСЃС…РѕРґСЏС‰РёР№ NAT-С‚СЂР°С„РёРє СЂРѕСѓС‚РµСЂР°.
-- FLOWOFFLOAD=none РѕР±СЏР·Р°С‚РµР»РµРЅ РїСЂРё РєР»Р°СЃСЃРёС‡РµСЃРєРѕРј NFQUEUE, РёРЅР°С‡Рµ Р°РїРїР°СЂР°С‚РЅРѕРµ/РїСЂРѕРіСЂР°РјРјРЅРѕРµ
-  СѓСЃРєРѕСЂРµРЅРёРµ РїСЂРѕРїСѓСЃС‚РёС‚ РїР°РєРµС‚С‹ РјРёРјРѕ nfqws Рё РґРµСЃРёРЅРє РїРµСЂРµСЃС‚Р°РЅРµС‚ СЃСЂР°Р±Р°С‚С‹РІР°С‚СЊ.
+[Zapret (nfqws), POSTNAT=1 и FLOWOFFLOAD=none]
+- nfqws работает через ядерную очередь NFQUEUE и модифицирует первые пакеты TCP/UDP.
+- POSTNAT=1 нужен, чтобы Zapret корректно обрабатывал исходящий NAT-трафик роутера.
+- FLOWOFFLOAD=none обязателен при классическом NFQUEUE, иначе аппаратное/программное
+  ускорение пропустит пакеты мимо nfqws и десинк перестанет срабатывать.
 EOF
                 pause ;;
             3)
                 cat << 'EOF'
 
-[Р­РєСЂР°РЅРёСЂРѕРІР°РЅРёРµ Рё СѓРїСЂР°РІР»СЏРµРјС‹Р№ Р±Р»РѕРє rgs-auto]
-- Catch-all СЃС‚СЂР°С‚РµРіРёРё Zapret (--filter-tcp=80,443) С‚СЂРѕРіР°СЋС‚ РІРµСЃСЊ РёСЃС…РѕРґСЏС‰РёР№ С‚СЂР°С„РёРє.
-- RouteGuard РІС‹РґРµР»СЏРµС‚ РІ С„Р°Р№Р»Р°С… Zapret СѓРїСЂР°РІР»СЏРµРјС‹Р№ Р±Р»РѕРє (# >>> rgs-auto-begin ... end):
-  РІСЃС‘, С‡С‚Рѕ РІРЅРµ Р±Р»РѕРєР° вЂ” РІР°С€Рё СЂСѓС‡РЅС‹Рµ Р·Р°РїРёСЃРё, РёС… СЃРєСЂРёРїС‚ РЅРµ С‚СЂРѕРіР°РµС‚.
-- Р’РЅСѓС‚СЂРё Р±Р»РѕРєР° Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРё РїРѕРґРґРµСЂР¶РёРІР°СЋС‚СЃСЏ Р°РєС‚СѓР°Р»СЊРЅС‹Рµ IP VPN-СЃРµСЂРІРµСЂРѕРІ, DoH/bootstrap DNS,
-  РїСѓР» 198.18.0.0/15, СЃРєРѕРјРїРёР»РёСЂРѕРІР°РЅРЅС‹Рµ РїРѕРґСЃРµС‚Рё РёР· nftables Рё С‚СѓРЅРЅРµР»СЊРЅС‹Рµ РґРѕРјРµРЅС‹.
+[Экранирование и управляемый блок rgs-auto]
+- Catch-all стратегии Zapret (--filter-tcp=80,443) трогают весь исходящий трафик.
+- RouteGuard выделяет в файлах Zapret управляемый блок (# >>> rgs-auto-begin ... end):
+  всё, что вне блока — ваши ручные записи, их скрипт не трогает.
+- Внутри блока автоматически поддерживаются актуальные IP VPN-серверов, DoH/bootstrap DNS,
+  пул 198.18.0.0/15, скомпилированные подсети из nftables и туннельные домены.
 EOF
                 pause ;;
             4)
                 cat << 'EOF'
 
-[IPv6 / Android-РіРёРіРёРµРЅР° Рё Windows SSL]
-- Р•СЃР»Рё РїСЂРѕРІР°Р№РґРµСЂ РЅРµ РѕС‚РґР°С‘С‚ РїРѕР»РЅРѕС†РµРЅРЅС‹Р№ IPv6, РЅРѕ РЅР° LAN РІРєР»СЋС‡РµРЅС‹ RA/ULA Рё dnsmasq
-  РѕС‚РґР°С‘С‚ AAAA-Р·Р°РїРёСЃРё, Android-СЃРјР°СЂС‚С„РѕРЅС‹ Р¶РґСѓС‚ С‚Р°Р№РјР°СѓС‚ IPv6 РїРѕ 3-8 СЃРµРєСѓРЅРґ.
-  Р РµС€РµРЅРёРµ: В«РЈС‚РёР»РёС‚С‹ РїСЂР°РІРєРё -> IPv6 / Android-РіРёРіРёРµРЅР°В».
-- Р•СЃР»Рё РЅР° Windows Р±СЂР°СѓР·РµСЂ Р»РѕРІРёС‚ ERR_SSL_PROTOCOL_ERROR РЅР° СЃР°Р№С‚Р°С… С‡РµСЂРµР· Zapret,
-  РїСЂРёС‡РёРЅР° РѕР±С‹С‡РЅРѕ РІ --dpi-desync-fooling=ts РїСЂРё РІС‹РєР»СЋС‡РµРЅРЅС‹С… TCP Timestamps РІ Windows.
-  Р РµС€РµРЅРёРµ: В«РЈС‚РёР»РёС‚С‹ РїСЂР°РІРєРё -> РџРµСЂРµРєР»СЋС‡Р°С‚РµР»СЊ fooling (ts -> badseq)В» РёР»Рё РЅР° Windows:
+[IPv6 / Android-гигиена и Windows SSL]
+- Если провайдер не отдаёт полноценный IPv6, но на LAN включены RA/ULA и dnsmasq
+  отдаёт AAAA-записи, Android-смартфоны ждут таймаут IPv6 по 3-8 секунд.
+  Решение: «Утилиты правки -> IPv6 / Android-гигиена».
+- Если на Windows браузер ловит ERR_SSL_PROTOCOL_ERROR на сайтах через Zapret,
+  причина обычно в --dpi-desync-fooling=ts при выключенных TCP Timestamps в Windows.
+  Решение: «Утилиты правки -> Переключатель fooling (ts -> badseq)» или на Windows:
   netsh int tcp set global timestamps=enabled
 EOF
                 pause ;;
@@ -1629,7 +1629,7 @@ EOF
 self_install() {
     _src="$0"
     if [ ! -f "$_src" ]; then
-        fail "РќРµ СѓРґР°Р»РѕСЃСЊ РѕРїСЂРµРґРµР»РёС‚СЊ РїСѓС‚СЊ Рє С‚РµРєСѓС‰РµРјСѓ СЃРєСЂРёРїС‚Сѓ."
+        fail "Не удалось определить путь к текущему скрипту."
         return 1
     fi
     if [ "$_src" != "$RGS_BIN" ]; then
@@ -1638,22 +1638,22 @@ self_install() {
         chmod +x "$RGS_BIN"
     fi
     rm -f /usr/bin/cbou /tmp/cbou.sh 2>/dev/null
-    ok "RouteGuard СѓСЃС‚Р°РЅРѕРІР»РµРЅ РІ ${RGS_BIN}. Р—Р°РїСѓСЃРє РєРѕРјР°РЅРґРѕР№: rgs"
+    ok "RouteGuard установлен в ${RGS_BIN}. Запуск командой: rgs"
 }
 
 self_uninstall() {
-    printf "РЈРґР°Р»РёС‚СЊ %s Рё СѓР±СЂР°С‚СЊ Р·Р°РґР°С‡Сѓ cron? (Р±СЌРєР°РїС‹ СЃРѕС…СЂР°РЅСЏС‚СЃСЏ) [y/N]: " "$RGS_BIN"
+    printf "Удалить %s и убрать задачу cron? (бэкапы сохранятся) [y/N]: " "$RGS_BIN"
     read -r _ans
     case "$_ans" in
-        y|Y|Рґ|Р”)
+        y|Y|д|Д)
             (crontab -l 2>/dev/null | grep -Ev '(rgs|cbou) sync') | crontab -
             /etc/init.d/cron restart >/dev/null 2>&1
             rm -f "$RGS_BIN" "$RGS_BYPASS_STATE"
             rm -rf "$RGS_TMP"
-            ok "RouteGuard (rgs) СѓРґР°Р»С‘РЅ."
+            ok "RouteGuard (rgs) удалён."
             exit 0
             ;;
-        *) info "РћС‚РјРµРЅРµРЅРѕ." ;;
+        *) info "Отменено." ;;
     esac
 }
 
@@ -1664,16 +1664,16 @@ self_uninstall() {
 main_menu() {
     while true; do
         render_header
-        printf "${C_BOLD}Р“Р»Р°РІРЅРѕРµ РјРµРЅСЋ:${C_RST}\n"
-        printf "  1) РђСѓРґРёС‚ РєРѕРЅС„РёРіРѕРІ Рё СЌРєСЂР°РЅРёСЂРѕРІР°РЅРёРµ РІ Zapret (Р±Р»РѕРє rgs-auto)\n"
-        printf "  2) Р”РёР°РіРЅРѕСЃС‚РёРєР° (DNS / HTTPS / ping / check / capture / conntrack / logs / Clash)\n"
-        printf "  3) РЈС‚РёР»РёС‚С‹ РїСЂР°РІРєРё (Sync+Cron / Р”РѕРјРµРЅС‹ / fooling / IPv6 / Bypass / Р‘СЌРєР°РїС‹ / Bootstrap)\n"
-        printf "  4) FAQ РїРѕ РёРЅСЃС‚СЂСѓРјРµРЅС‚Р°Рј\n"
+        printf "${C_BOLD}Главное меню:${C_RST}\n"
+        printf "  1) Аудит конфигов и экранирование в Zapret (блок rgs-auto)\n"
+        printf "  2) Диагностика (DNS / HTTPS / ping / check / capture / conntrack / logs / Clash)\n"
+        printf "  3) Утилиты правки (Sync+Cron / Домены / fooling / IPv6 / Bypass / Бэкапы / Bootstrap)\n"
+        printf "  4) FAQ по инструментам\n"
         printf "\n"
-        printf "  i) РЈСЃС‚Р°РЅРѕРІРёС‚СЊ РєРѕРјР°РЅРґСѓ rgs РІ /usr/bin/rgs\n"
-        printf "  r) РЈРґР°Р»РёС‚СЊ RouteGuard (rgs)\n"
-        printf "  0) Р’С‹С…РѕРґ\n"
-        printf "\nР’С‹Р±РѕСЂ: "
+        printf "  i) Установить команду rgs в /usr/bin/rgs\n"
+        printf "  r) Удалить RouteGuard (rgs)\n"
+        printf "  0) Выход\n"
+        printf "\nВыбор: "
         read -r _choice
         case "$_choice" in
             1) run_audit interactive; pause ;;
@@ -1683,7 +1683,7 @@ main_menu() {
             i|I) self_install; pause ;;
             r|R) self_uninstall; pause ;;
             0) exit 0 ;;
-            *) warn "РќРµРІРµСЂРЅС‹Р№ РІС‹Р±РѕСЂ."; sleep 1 ;;
+            *) warn "Неверный выбор."; sleep 1 ;;
         esac
     done
 }
@@ -1708,29 +1708,29 @@ case "${1:-}" in
     install)    self_install ;;
     -h|--help|help)
         cat << EOF
-RouteGuard v${RGS_VERSION} (rgs) вЂ” OpenWrt Proxy <-> Zapret Guard
-РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ:
-  rgs                       вЂ” РёРЅС‚РµСЂР°РєС‚РёРІРЅРѕРµ РјРµРЅСЋ
-  rgs audit                 вЂ” СЂР°Р·РѕРІС‹Р№ Р°СѓРґРёС‚ РєРѕРЅС„РёРіРѕРІ (С‚РѕР»СЊРєРѕ С‡С‚РµРЅРёРµ)
-  rgs shield                вЂ” Р°СѓРґРёС‚ + СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёСЏ СѓРїСЂР°РІР»СЏРµРјРѕРіРѕ Р±Р»РѕРєР° rgs-auto
-  rgs sync                  вЂ” С‚РёС…Р°СЏ СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёСЏ IP/РїРѕРґСЃРµС‚РµР№/DNS (РґР»СЏ cron)
-  rgs diag                  вЂ” РїРѕР»РЅР°СЏ one-shot РґРёР°РіРЅРѕСЃС‚РёРєР°
-  rgs ping                  вЂ” РїСЂСЏРјРѕР№ РІРЅРµС€РЅРёР№ IP + РїРёРЅРі РІСЃРµС… VPN-Р°СѓС‚Р±Р°СѓРЅРґРѕРІ
-  rgs check <РґРѕРјРµРЅ>         вЂ” DNS + curl -I + NetShift check_route РґР»СЏ РґРѕРјРµРЅР°
-  rgs logs                  вЂ” РїРѕСЃР»РµРґРЅРёРµ РѕС€РёР±РєРё sing-box/Podkop/NetShift Рё Zapret
-  rgs exc <Рґ1> [Рґ2 ...]     вЂ” РґРѕР±Р°РІРёС‚СЊ РґРѕРјРµРЅ(С‹) РІ zapret-hosts-user-exclude.txt
-  rgs add <Рґ1> [Рґ2 ...]     вЂ” РґРѕР±Р°РІРёС‚СЊ РґРѕРјРµРЅ(С‹) РІ zapret-hosts-user.txt
-  rgs dedup                 вЂ” РїРѕС‡РёСЃС‚РёС‚СЊ РґСѓР±Р»Рё Рё РїСѓСЃС‚С‹Рµ СЃС‚СЂРѕРєРё РІ СЃРїРёСЃРєР°С… Zapret
-  rgs ipv6 on|off|status    вЂ” СѓРїСЂР°РІР»РµРЅРёРµ РїСЂРѕС„РёР»РµРј IPv6 / Android
-  rgs quic on|off|status|add|del вЂ” С‚РѕС‡РµС‡РЅР°СЏ Р±Р»РѕРєРёСЂРѕРІРєР° QUIC РїРѕ РґРѕРјРµРЅР°Рј (nftset)
-  rgs bypass [on|off]       вЂ” Р°РІР°СЂРёР№РЅС‹Р№ Direct Bypass (РІСЃС‘ РЅР°РїСЂСЏРјСѓСЋ РІ WAN)
-  rgs bootstrap [-y]        вЂ” РјР°СЃС‚РµСЂ РїРµСЂРІРёС‡РЅРѕР№ РЅР°СЃС‚СЂРѕР№РєРё РЅР° С‡РёСЃС‚РѕРј СЂРѕСѓС‚РµСЂРµ
-  rgs restart               вЂ” С‡РёСЃС‚С‹Р№ РїРµСЂРµР·Р°РїСѓСЃРє СЃРІСЏР·РєРё (Proxy + Zapret + dnsmasq)
-  rgs install               вЂ” СѓСЃС‚Р°РЅРѕРІРёС‚СЊ РІ /usr/bin/rgs
+RouteGuard v${RGS_VERSION} (rgs) — OpenWrt Proxy <-> Zapret Guard
+Использование:
+  rgs                       — интерактивное меню
+  rgs audit                 — разовый аудит конфигов (только чтение)
+  rgs shield                — аудит + синхронизация управляемого блока rgs-auto
+  rgs sync                  — тихая синхронизация IP/подсетей/DNS (для cron)
+  rgs diag                  — полная one-shot диагностика
+  rgs ping                  — прямой внешний IP + пинг всех VPN-аутбаундов
+  rgs check <домен>         — DNS + curl -I + NetShift check_route для домена
+  rgs logs                  — последние ошибки sing-box/Podkop/NetShift и Zapret
+  rgs exc <д1> [д2 ...]     — добавить домен(ы) в zapret-hosts-user-exclude.txt
+  rgs add <д1> [д2 ...]     — добавить домен(ы) в zapret-hosts-user.txt
+  rgs dedup                 — почистить дубли и пустые строки в списках Zapret
+  rgs ipv6 on|off|status    — управление профилем IPv6 / Android
+  rgs quic on|off|status|add|del — точечная блокировка QUIC по доменам (nftset)
+  rgs bypass [on|off]       — аварийный Direct Bypass (всё напрямую в WAN)
+  rgs bootstrap [-y]        — мастер первичной настройки на чистом роутере
+  rgs restart               — чистый перезапуск связки (Proxy + Zapret + dnsmasq)
+  rgs install               — установить в /usr/bin/rgs
 EOF
         ;;
     *)
-        fail "РќРµРёР·РІРµСЃС‚РЅР°СЏ РєРѕРјР°РЅРґР°: $1 (РёСЃРїРѕР»СЊР·СѓР№С‚Рµ: rgs --help)"
+        fail "Неизвестная команда: $1 (используйте: rgs --help)"
         exit 1
         ;;
 esac
