@@ -55,11 +55,24 @@ wget -qO /usr/bin/rgs https://raw.githubusercontent.com/U9iN/Route_Guard/main/rg
 ## Основные возможности
 
 * **Аудит и управляемый блок `# >>> rgs-auto-begin/end`**
-  Автоматически собирает IP VPN-аутбаундов (с резолвом через внешний bootstrap DNS), DoH/bootstrap DNS-серверы, пул FakeIP (`198.18.0.0/15`), пользовательские списки из UCI и живые скомпилированные подсети из `nftables` (`PodkopTable` / `NetShift`) с конвертацией интервалов в чистые CIDR. Обновляет `zapret-ip-exclude.txt` и `zapret-hosts-user-exclude.txt`, не трогая ручные записи, удаляет устаревшие адреса и принудительно обновляет ядерный сет `nozapret` через `create_ipset.sh`.
-* **Диагностика (one-shot, удобно даже с телефона в LuCI)**
-  Проверка разделения DNS (`FakeIP` vs `Direct`/`Zapret` + `AAAA`), живые HTTPS-пробы по контурам, пинг всех VPN-аутбаундов и прямой WAN IP, компактная проверка домена (`rgs check`), 15-секундный захват DNS-запросов LAN-устройства, срез зависших `SYN_SENT` в `conntrack`, читаемый разбор профилей `nfqws` по `--new`, ошибки из `logread` и задержки `URLTest` в Clash API (для `NetShift`).
+  Автоматически собирает IP VPN-аутбаундов (с резолвом через внешний bootstrap DNS), DoH/bootstrap DNS-серверы, пул FakeIP (`198.18.0.0/15`),
+  пользовательские списки из UCI и живые скомпилированные подсети из `nftables` (`PodkopTable` / `NetShift`) с конвертацией интервалов в чистые CIDR. Обновляет `zapret-ip-exclude.txt` и `zapret-hosts-user-exclude.txt`, не трогая ручные записи, удаляет устаревшие адреса и принудительно обновляет ядерный сет `nozapret` через `create_ipset.sh`.
+* **Диагностика (one-shot, удобно даже с телефона в LuCI)**:
+  Проверка разделения DNS (`FakeIP` vs `Direct`/`Zapret` + `AAAA`),
+  Живые HTTPS-пробы по контурам, 
+  Пинг всех VPN-аутбаундов и прямой WAN IP,
+  Компактная проверка домена (`rgs check`), 
+  15-секундный захват DNS-запросов LAN-устройства, 
+  Срез зависших `SYN_SENT` в `conntrack`, 
+  Читаемый разбор профилей `nfqws` по `--new`, ошибки из `logread` и задержки `URLTest` в Clash API (для `NetShift`).
 * **Утилиты правки**
-  Почасовая синхронизация через `cron`, добавление/удаление доменов в `exclude` и `hostlist` с проверкой `curl`, дедупликация списков `Zapret`, переключатель `--dpi-desync-fooling=ts` ↔ `badseq` (фикс `ERR_SSL_PROTOCOL_ERROR` на Windows), профиль **IPv6 / Android-гигиены** (`ra`/`dhcpv6`/`ndp` + `ula_prefix` + `filter_aaaa=1`), **точечная блокировка QUIC по доменам** (`dnsmasq nftset` → `fw4 UDP 443 REJECT`, по умолчанию только `googlevideo.com`, не затрагивая OAuth), аварийный **Direct Bypass**, бэкапы/откат и мастер первичной настройки `rgs bootstrap`.
+  Почасовая синхронизация через `cron`,
+  добавление/удаление доменов в `exclude` и `hostlist` с проверкой `curl`, 
+  дедупликация списков `Zapret`,
+  переключатель `--dpi-desync-fooling=ts` ↔ `badseq` (фикс `ERR_SSL_PROTOCOL_ERROR` на Windows), 
+  профиль **IPv6 / Android-гигиены** (`ra`/`dhcpv6`/`ndp` + `ula_prefix` + `filter_aaaa=1`),
+  **точечная блокировка QUIC по доменам** (`dnsmasq nftset` → `fw4 UDP 443 REJECT`, по умолчанию только `googlevideo.com`, не затрагивая OAuth),
+  Аварийный **Direct Bypass**, бэкапы/откат и мастер первичной настройки `rgs bootstrap`.
 
 ## Команды CLI
 
